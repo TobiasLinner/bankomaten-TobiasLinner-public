@@ -151,7 +151,9 @@ internal class Program
                 }
                 else
                 {
-                    Console.WriteLine("Ajja bajja, det där var inte en siffra. Prova igen!\n\n\n");
+                    Console.WriteLine(
+                        "Ajja bajja, det där var inte en siffra mellan 1-6. Prova igen!\n\n\n"
+                    );
                 }
             }
         }
