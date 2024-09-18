@@ -11,47 +11,36 @@ internal class Program
             new List<object> { "Alva Andersson", "1234", 12390m },
         };
         bool hasWelcomed = false;
-        bool atFirstMenu = true;
         bool loggedIn = false;
-        int wrongEntries = 0;
-        int maxEntries = 5;
         while (!loggedIn)
         {
-            while (atFirstMenu)
+            ShowLoggedOutMenuOptions();
+            if (int.TryParse(Console.ReadLine(), out int firstMenuChoice))
             {
-                ShowLoggedOutMenuOptions();
-                if (int.TryParse(Console.ReadLine(), out int firstMenuChoice))
+                switch (firstMenuChoice)
                 {
-                    switch (firstMenuChoice)
-                    {
-                        case 1:
-                            RegisterAccountHolder(accounts);
-                            break;
-                        case 2:
-                            atFirstMenu = false;
-                            break;
-                        case 3:
-                            Environment.Exit(0);
-                            break;
-                    }
+                    case 1:
+                        RegisterAccountHolder(accounts);
+                        break;
+                    case 2:
+                        break;
+                    case 3:
+                        Environment.Exit(0);
+                        break;
                 }
-                else
-                {
-                    Console.Clear();
-                    Console.WriteLine("Du matade inte in en siffra mellan 1-3");
-                }
-            }
-            bool gotoSecondMenu = false;
-
-            string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
-            if (VerifyPinCode(accounts, pinInput, out int index))
-            {
-                loggedIn = true;
-                gotoSecondMenu = true;
             }
             else
             {
-                wrongEntries = HandleWrongPinEntries(wrongEntries, maxEntries);
+                Console.Clear();
+                Console.WriteLine("Du matade inte in en siffra mellan 1-3");
+            }
+
+            bool gotoSecondMenu = false;
+            int index = AttemptLogin(accounts);
+            if (index > 0)
+            {
+                gotoSecondMenu = true;
+                loggedIn = true;
             }
 
             while (gotoSecondMenu)
@@ -108,7 +97,6 @@ internal class Program
                             Console.WriteLine("Loggar ut");
                             loggedIn = false;
                             gotoSecondMenu = false;
-                            atFirstMenu = true;
                             break;
                         }
                         case 5:
@@ -125,7 +113,6 @@ internal class Program
                                     RemoveAccount(accounts, index);
                                     loggedIn = false;
                                     gotoSecondMenu = false;
-                                    atFirstMenu = true;
                                 }
                                 else if (input == "n")
                                 {
@@ -162,6 +149,21 @@ internal class Program
                 }
             }
         }
+    }
+
+    static int AttemptLogin(List<List<object>> accounts)
+    {
+        int wrongentries = 0;
+        string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
+        if (VerifyPinCode(accounts, pinInput, out int index))
+        {
+            return index;
+        }
+        else
+        {
+            HandleWrongPinEntries(wrongentries);
+        }
+        return index - 1;
     }
 
     static void RemoveAccount(List<List<object>> accounts, int index)
@@ -338,8 +340,9 @@ internal class Program
         CreateAccount(accounts, fullName, pinCode, deposit);
     }
 
-    static int HandleWrongPinEntries(int wrongEntries, int maxEntries)
+    static int HandleWrongPinEntries(int wrongEntries)
     {
+        int maxEntries = 5;
         if (wrongEntries < maxEntries)
         {
             wrongEntries += 1;
