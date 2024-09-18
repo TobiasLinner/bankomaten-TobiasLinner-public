@@ -13,136 +13,138 @@ internal class Program
         bool hasWelcomed = false;
         bool loggedIn = false;
         int index = -1;
-        while (!loggedIn)
+        while (true)
         {
-            ShowLoggedOutMenuOptions();
-            if (int.TryParse(Console.ReadLine(), out int firstMenuChoice))
+            while (!loggedIn)
             {
-                switch (firstMenuChoice)
+                ShowLoggedOutMenuOptions();
+                if (int.TryParse(Console.ReadLine(), out int firstMenuChoice))
                 {
-                    case 1:
-                        RegisterAccountHolder(accounts);
-                        break;
-                    case 2:
-                        break;
-                    case 3:
-                        Environment.Exit(0);
-                        break;
+                    switch (firstMenuChoice)
+                    {
+                        case 1:
+                            RegisterAccountHolder(accounts);
+                            break;
+                        case 2:
+                            index = AttemptLogin(accounts);
+                            if (index >= 0)
+                            {
+                                loggedIn = true;
+                            }
+                            break;
+                        case 3:
+                            Environment.Exit(0);
+                            break;
+                    }
+                }
+                else
+                {
+                    Console.Clear();
+                    Console.WriteLine("Du matade inte in en siffra mellan 1-3");
                 }
             }
-            else
+            while (loggedIn)
             {
-                Console.Clear();
-                Console.WriteLine("Du matade inte in en siffra mellan 1-3");
-            }
+                decimal balance = (decimal)accounts[index][2];
+                string name = (string)accounts[index][0];
+                hasWelcomed = MenuMessage(name, hasWelcomed);
+                ShowLoggedInMenuOptions();
 
-            index = AttemptLogin(accounts);
-            if (index > 0)
-            {
-                loggedIn = true;
-            }
-        }
-        while (loggedIn)
-        {
-            decimal balance = (decimal)accounts[index][2];
-            string name = (string)accounts[index][0];
-            hasWelcomed = MenuMessage(name, hasWelcomed);
-            ShowLoggedInMenuOptions();
-
-            if (int.TryParse(Console.ReadLine(), out int menuChoice))
-            {
-                switch (menuChoice)
+                if (int.TryParse(Console.ReadLine(), out int menuChoice))
                 {
-                    case 1:
+                    switch (menuChoice)
                     {
-                        Console.Clear();
-                        bool insideCase1 = true;
-                        while (insideCase1)
+                        case 1:
                         {
-                            balance = GetDepositInput(
-                                "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
-                                balance
-                            );
-                            accounts[index][2] = balance;
-                            insideCase1 = false;
+                            Console.Clear();
+                            bool insideCase1 = true;
+                            while (insideCase1)
+                            {
+                                balance = GetDepositInput(
+                                    "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
+                                    balance
+                                );
+                                accounts[index][2] = balance;
+                                insideCase1 = false;
+                            }
+                            break;
                         }
-                        break;
-                    }
-                    case 2:
-                    {
-                        Console.Clear();
-                        bool insideCase2 = true;
-                        while (insideCase2)
+                        case 2:
                         {
-                            balance = GetWithdrawInput(
-                                "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
-                                balance
-                            );
-                            accounts[index][2] = balance;
-                            insideCase2 = false;
+                            Console.Clear();
+                            bool insideCase2 = true;
+                            while (insideCase2)
+                            {
+                                balance = GetWithdrawInput(
+                                    "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
+                                    balance
+                                );
+                                accounts[index][2] = balance;
+                                insideCase2 = false;
+                            }
+                            break;
                         }
-                        break;
-                    }
-                    case 3:
-                    {
-                        Console.WriteLine(
-                            $"Ditt saldo är {FormatCurrency(GetBalance(accounts, index, balance))}."
-                        );
-                        break;
-                    }
-                    case 4:
-                    {
-                        Console.Clear();
-                        Console.WriteLine("Loggar ut");
-                        loggedIn = false;
-                        break;
-                    }
-                    case 5:
-                    {
-                        string input;
-                        do
+                        case 3:
                         {
                             Console.WriteLine(
-                                "Är du säker på att du vill avsluta ditt konto? (j/n)"
+                                $"Ditt saldo är {FormatCurrency(GetBalance(accounts, index, balance))}."
                             );
-                            input = Console.ReadLine()?.ToLower() ?? string.Empty;
-                            if (input == "j")
-                            {
-                                RemoveAccount(accounts, index);
-                                loggedIn = false;
-                            }
-                            else if (input == "n")
+                            break;
+                        }
+                        case 4:
+                        {
+                            Console.Clear();
+                            Console.WriteLine("Loggar ut");
+                            loggedIn = false;
+                            break;
+                        }
+                        case 5:
+                        {
+                            string input;
+                            do
                             {
                                 Console.WriteLine(
-                                    "Tack för att du stannar!\nTryck på valfri knapp för att återvända"
+                                    "Är du säker på att du vill avsluta ditt konto? (j/n)"
                                 );
-                                Console.ReadKey();
-                            }
-                            else
-                            {
-                                Console.WriteLine(
-                                    "Felaktig input, antar att du inte var säker..\nTryck på valfri knapp för att återvända"
-                                );
-                                Console.ReadKey();
-                            }
-                        } while (String.IsNullOrWhiteSpace(input));
-                        break;
-                    }
-                    case 6:
-                        Environment.Exit(0);
-                        break;
-                    default:
-                    {
-                        Console.WriteLine("Ogiltigt menyval.");
-                        break;
+                                input = Console.ReadLine()?.ToLower() ?? string.Empty;
+                                if (input == "j")
+                                {
+                                    RemoveAccount(accounts, index);
+                                    loggedIn = false;
+                                }
+                                else if (input == "n")
+                                {
+                                    Console.WriteLine(
+                                        "Tack för att du stannar!\nTryck på valfri knapp för att återvända"
+                                    );
+                                    Console.ReadKey();
+                                }
+                                else
+                                {
+                                    Console.WriteLine(
+                                        "Felaktig input, antar att du inte var säker..\nTryck på valfri knapp för att återvända"
+                                    );
+                                    Console.ReadKey();
+                                }
+                            } while (String.IsNullOrWhiteSpace(input));
+                            break;
+                        }
+                        case 6:
+                            Environment.Exit(0);
+                            break;
+                        default:
+                        {
+                            Console.WriteLine("Ogiltigt menyval.");
+                            break;
+                        }
                     }
                 }
-            }
-            else
-            {
-                Console.WriteLine(
-                    "Ajja bajja, det där var inte en siffra mellan 1-6. Prova igen!\n\n\n"
-                );
+                else
+                {
+                    Console.WriteLine(
+                        "Ajja bajja, det där var inte en siffra mellan 1-6. Prova igen!\n\n\n"
+                    );
+                }
             }
         }
     }
