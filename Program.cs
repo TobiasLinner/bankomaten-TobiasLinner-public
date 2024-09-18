@@ -251,7 +251,7 @@ internal class Program
             else if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
-                balance = WithdrawMoney(amount);
+                balance = WithdrawMoney(balance, amount);
                 break;
             }
             else
@@ -354,7 +354,7 @@ internal class Program
         return balance;
     }
 
-    static decimal WithdrawMoney(decimal withdraw)
+    static decimal WithdrawMoney(decimal balance, decimal withdraw)
     {
         if (withdraw <= balance)
         {
