@@ -74,6 +74,7 @@ internal class Program
                                     "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
                                     balance
                                 );
+                                accounts[index][2] = balance;
                                 insideCase1 = false;
                             }
                             break;
@@ -88,6 +89,7 @@ internal class Program
                                     "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
                                     balance
                                 );
+                                accounts[index][2] = balance;
                                 insideCase2 = false;
                             }
                             break;
