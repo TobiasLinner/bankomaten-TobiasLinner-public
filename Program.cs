@@ -108,13 +108,13 @@ internal class Program
                         }
                         case 5:
                         {
-                            string input = "";
+                            string input;
                             do
                             {
                                 Console.WriteLine(
                                     "Är du säker på att du vill avsluta ditt konto? (j/n)"
                                 );
-                                input = Console.ReadLine().ToLower();
+                                input = Console.ReadLine()?.ToLower() ?? string.Empty;
                                 if (input == "j")
                                 {
                                     RemoveAccount(accounts, index);
@@ -184,7 +184,7 @@ internal class Program
         while (true)
         {
             Console.WriteLine(prompt);
-            string input = Console.ReadLine().ToLower();
+            string input = Console.ReadLine()?.ToLower() ?? string.Empty;
 
             if (input == "x")
             {
@@ -215,7 +215,7 @@ internal class Program
         while (true)
         {
             Console.Write(prompt);
-            pinCode = Console.ReadLine();
+            pinCode = Console.ReadLine() ?? string.Empty;
             if (
                 !string.IsNullOrWhiteSpace(pinCode)
                 && pinCode.All(char.IsDigit)
@@ -237,7 +237,7 @@ internal class Program
         while (true)
         {
             Console.WriteLine(prompt);
-            string input = Console.ReadLine().ToLower();
+            string input = Console.ReadLine()?.ToLower() ?? string.Empty;
 
             if (input == "x")
             {
@@ -283,7 +283,7 @@ internal class Program
         string fullName;
         while (true)
         {
-            fullName = Console.ReadLine();
+            fullName = Console.ReadLine() ?? string.Empty;
             if (
                 !string.IsNullOrWhiteSpace(fullName)
                 && fullName.Contains(" ")
