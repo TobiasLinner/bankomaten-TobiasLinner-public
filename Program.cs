@@ -96,7 +96,9 @@ internal class Program
                         }
                         case 3:
                         {
-                            ShowBalance(balance);
+                            Console.WriteLine(
+                                $"Ditt saldo är {GetBalance(accounts, index, balance)}."
+                            );
                             break;
                         }
                         case 4:
@@ -249,7 +251,7 @@ internal class Program
             else if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
-                balance = WithdrawMoney(balance, amount);
+                balance = WithdrawMoney(amount);
                 break;
             }
             else
@@ -352,7 +354,7 @@ internal class Program
         return balance;
     }
 
-    static decimal WithdrawMoney(decimal balance, decimal withdraw)
+    static decimal WithdrawMoney(decimal withdraw)
     {
         if (withdraw <= balance)
         {
@@ -381,10 +383,9 @@ internal class Program
         return true;
     }
 
-    static void ShowBalance(decimal balance)
+    static decimal GetBalance(List<List<object>> accounts, int index, decimal balance)
     {
-        Console.Clear();
-        Console.WriteLine($"Ditt saldo är {balance}kr.");
+        return (decimal)accounts[index][2];
     }
 
     static void ShowLoggedInMenuOptions()
