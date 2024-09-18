@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System.Globalization;
 
 internal class Program
 {
@@ -97,7 +98,7 @@ internal class Program
                         case 3:
                         {
                             Console.WriteLine(
-                                $"Ditt saldo är {GetBalance(accounts, index, balance)}."
+                                $"Ditt saldo är {FormatCurrency(GetBalance(accounts, index, balance))}."
                             );
                             break;
                         }
@@ -165,6 +166,17 @@ internal class Program
 
     static void RemoveAccount(List<List<object>> accounts, int index)
     {
+        decimal balance = (decimal)accounts[index][2];
+        if (balance != 0)
+        {
+            Console.WriteLine(
+                $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {FormatCurrency(balance)} som du hade kvar på kontot"
+            );
+        }
+        else
+        {
+            Console.WriteLine("Tack för din tid hos oss");
+        }
         accounts.RemoveAt(index);
     }
 
@@ -226,14 +238,13 @@ internal class Program
                 && pinCode.Length == 4
             )
             {
-                break;
+                return pinCode;
             }
             else
             {
                 Console.WriteLine("Ogiltig pinkod");
             }
         }
-        return pinCode;
     }
 
     static decimal GetWithdrawInput(string prompt, decimal balance)
@@ -264,6 +275,11 @@ internal class Program
         }
 
         return balance;
+    }
+
+    static string FormatCurrency(decimal balance)
+    {
+        return String.Format(new CultureInfo("sv-SE"), "{0:C2}", balance);
     }
 
     static decimal GetValidDeposit()
@@ -317,7 +333,7 @@ internal class Program
         Console.Clear();
 
         Console.WriteLine(
-            $"Välkommen till denna bank {fullName}\nSkriv ner din pinkod ({pinCode}).\nDitt nuvarande saldo är: {deposit}kr"
+            $"Välkommen till denna bank {fullName}\nSkriv ner din pinkod ({pinCode}).\nDitt nuvarande saldo är: {FormatCurrency(deposit)}"
         );
         CreateAccount(accounts, fullName, pinCode, deposit);
     }
@@ -350,7 +366,7 @@ internal class Program
     static decimal DepositMoney(decimal balance, decimal deposit)
     {
         balance += deposit;
-        Console.WriteLine($"Du satte in {deposit}kr på ditt konto.");
+        Console.WriteLine($"Du satte in {FormatCurrency(deposit)} på ditt konto.");
         return balance;
     }
 
@@ -360,7 +376,7 @@ internal class Program
         {
             Console.Clear();
             balance -= withdraw;
-            Console.WriteLine($"Du tog ut {withdraw}kr från ditt konto.");
+            Console.WriteLine($"Du tog ut {FormatCurrency(withdraw)} från ditt konto.");
         }
         else
         {
