@@ -34,6 +34,11 @@ internal class Program
                             break;
                     }
                 }
+                else
+                {
+                    Console.Clear();
+                    Console.WriteLine("Du matade inte in en siffra mellan 1-3");
+                }
             }
             bool gotoSecondMenu = false;
 
