@@ -144,19 +144,19 @@ internal class Program
     static void Generate10Accounts(List<Account> accounts)
     {
         int y = 0;
-        for (int i = 2; i < 12; i++)
+        for (int i = 0; i < 10; i++)
         {
             y += 1;
             Account bankAccount = new Account
             {
-                name = "Bubba" + y,
+                name = "Bubba" + i,
                 pin = Random.Shared.Next(1000, 9999).ToString(),
             };
             accounts.Add(bankAccount);
-            accounts[i].MoneyDeposit(Random.Shared.Next(1000, 100000));
+            bankAccount.MoneyDeposit(Random.Shared.Next(1000, 100000));
 
             Console.WriteLine(
-                $"Skapade ett konto till {accounts[i].name} med ett saldo på {Utilities.FormatCurrency(accounts[i].MoneyBalance())} med pinkod {accounts[i].pin}"
+                $"Skapade ett konto till {bankAccount.name} med ett saldo på {Utilities.FormatCurrency(bankAccount.MoneyBalance())} med pinkod {bankAccount.pin}"
             );
         }
     }
