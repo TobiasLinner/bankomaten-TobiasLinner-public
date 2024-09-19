@@ -57,33 +57,17 @@ internal class Program
                     {
                         case 1:
                         {
-                            Console.Clear();
-                            decimal deposit = Utilities.GetValidDecimalInput(
-                                "Ange belopp att sätta in: ",
-                                "Ogiltigt, försök igen"
-                            );
-                            account.MoneyDeposit(deposit);
-                            Console.WriteLine($"Du satte in {Utilities.FormatCurrency(deposit)}");
-                            Utilities.PressKeyToProceed();
+                            DepositPage(account);
                             break;
                         }
                         case 2:
                         {
-                            Console.Clear();
-                            decimal withdraw = Utilities.GetValidDecimalInput(
-                                "Ange belopp att ta ut: ",
-                                "Ogiltigt, försök igen"
-                            );
-                            account.MoneyWithdraw(withdraw);
-                            Console.WriteLine($"Du tog ut {Utilities.FormatCurrency(withdraw)}");
-                            Utilities.PressKeyToProceed();
+                            WithdrawPage(account);
                             break;
                         }
                         case 3:
                         {
-                            Console.WriteLine(
-                                $"Ditt saldo är {Utilities.FormatCurrency(account.MoneyBalance())}."
-                            );
+                            BalancePage(account);
                             break;
                         }
                         case 4:
@@ -93,41 +77,13 @@ internal class Program
                         }
                         case 5:
                         {
-                            Console.Clear();
-                            Console.WriteLine("Loggar ut");
-                            loggedIn = false;
+                            loggedIn = LogoutPage();
                             break;
                         }
                         case 6:
                         {
-                            string input;
-                            do
-                            {
-                                Console.WriteLine(
-                                    "Är du säker på att du vill avsluta ditt konto? (j/n)"
-                                );
-                                input = Console.ReadLine()?.ToLower() ?? string.Empty;
-                                if (input == "j")
-                                {
-                                    if (account.MoneyBalance() > 0)
-                                    {
-                                        Console.WriteLine(
-                                            $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Utilities.FormatCurrency(account.MoneyBalance())} som du hade kvar på kontot"
-                                        );
-                                    }
-                                    else
-                                    {
-                                        Console.WriteLine("Tack för din tid hos oss");
-                                    }
-                                    loggedIn = false;
-                                    account.RemoveAccount(Accounts);
-                                }
-                                else
-                                {
-                                    Console.WriteLine("Antar att du inte var säker..\n");
-                                    Utilities.PressKeyToProceed();
-                                }
-                            } while (String.IsNullOrWhiteSpace(input));
+                            RemoveAccountPage(Accounts, account);
+                            loggedIn = false;
                             break;
                         }
                         case 7:
@@ -148,6 +104,69 @@ internal class Program
                 }
             }
         }
+    }
+
+    private static void RemoveAccountPage(List<Account> Accounts, Account account)
+    {
+        if (
+            Utilities.GetSpecificValidString("Är du säker på att du vill avsluta ditt konto? (j/n)")
+        )
+        {
+            if (account.MoneyBalance() > 0)
+            {
+                Console.WriteLine(
+                    $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Utilities.FormatCurrency(account.MoneyBalance())} som du hade kvar på kontot"
+                );
+            }
+            else
+            {
+                Console.WriteLine("Tack för din tid hos oss");
+            }
+            account.RemoveAccount(Accounts);
+        }
+        else
+        {
+            Console.WriteLine("Antar att du inte var säker..\n");
+            Utilities.PressKeyToProceed();
+        }
+    }
+
+    private static bool LogoutPage()
+    {
+        bool loggedIn;
+        Console.Clear();
+        Console.WriteLine("Loggar ut");
+        loggedIn = false;
+        return loggedIn;
+    }
+
+    private static void BalancePage(Account account)
+    {
+        Console.WriteLine($"Ditt saldo är {Utilities.FormatCurrency(account.MoneyBalance())}.");
+    }
+
+    private static void WithdrawPage(Account account)
+    {
+        Console.Clear();
+        decimal withdraw = Utilities.GetValidDecimalInput(
+            "Ange belopp att ta ut: ",
+            "Ogiltigt, försök igen"
+        );
+        account.MoneyWithdraw(withdraw);
+        Console.WriteLine($"Du tog ut {Utilities.FormatCurrency(withdraw)}");
+        Utilities.PressKeyToProceed();
+    }
+
+    private static void DepositPage(Account account)
+    {
+        Console.Clear();
+        decimal deposit = Utilities.GetValidDecimalInput(
+            "Ange belopp att sätta in: ",
+            "Ogiltigt, försök igen"
+        );
+        account.MoneyDeposit(deposit);
+        Console.WriteLine($"Du satte in {Utilities.FormatCurrency(deposit)}");
+        Utilities.PressKeyToProceed();
     }
 
     static void Generate10Accounts(List<Account> accounts)

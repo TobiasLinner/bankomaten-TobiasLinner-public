@@ -20,6 +20,7 @@ class Utilities
         Console.ReadKey();
     }
 
+    //Konverterbar till decimal?
     public static decimal GetValidDecimalInput(string prompt, string errorMessage)
     {
         decimal result;
@@ -33,5 +34,34 @@ class Utilities
 
             Console.WriteLine(errorMessage);
         }
+    }
+
+    //Konverterbar till int?
+    public static decimal GetValidIntInput(string prompt, string errorMessage)
+    {
+        decimal result;
+        while (true)
+        {
+            Console.Write(prompt);
+            if (decimal.TryParse(Console.ReadLine(), out result))
+            {
+                return result;
+            }
+
+            Console.WriteLine(errorMessage);
+        }
+    }
+
+    // Om vi ska kolla efter en specifik sträng input
+    public static bool GetSpecificValidString(string message)
+    {
+        string input;
+        do
+        {
+            Console.WriteLine(message);
+            input = Console.ReadLine()?.ToLower() ?? string.Empty;
+        } while (input != "j" && input != "n");
+
+        return input == "j";
     }
 }
