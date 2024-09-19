@@ -49,7 +49,16 @@ internal class Program
             while (loggedIn)
             {
                 Account account = Accounts[index];
-                hasWelcomed = MenuMessage(account.name, hasWelcomed);
+                if (!hasWelcomed)
+                {
+                    MenuMessage(account.name);
+                    hasWelcomed = true;
+                }
+                else
+                {
+                    MenuMessage2(account.name);
+                }
+
                 ShowLoggedInMenuOptions();
                 if (int.TryParse(Console.ReadLine(), out int menuChoice))
                 {
@@ -304,18 +313,15 @@ internal class Program
         accounts.Add(bankAccount);
     }
 
-    static bool MenuMessage(string name, bool hasWelcomed)
+    static void MenuMessage(string name)
     {
-        if (!hasWelcomed)
-        {
-            Console.WriteLine($"Välkommen {name}! \nVad vill du göra idag?");
-            Console.WriteLine("Välj ett av följande menyval:");
-        }
-        else
-        {
-            Console.WriteLine($"-----{name} bankkonto-----");
-        }
-        return true;
+        Console.WriteLine($"Välkommen {name}! \nVad vill du göra idag?");
+        Console.WriteLine("Välj ett av följande menyval:");
+    }
+
+    static void MenuMessage2(string name)
+    {
+        Console.WriteLine($"-----{name} bankkonto-----");
     }
 
     static void ShowLoggedInMenuOptions()
