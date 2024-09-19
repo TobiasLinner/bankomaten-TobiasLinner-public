@@ -1,15 +1,36 @@
-﻿using System.Drawing;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Drawing;
 using System.Globalization;
+
+public class BankAccount
+{
+    public string Name { get; set; }
+    public string Pin { get; set; }
+    public decimal Balance { get; set; }
+}
 
 internal class Program
 {
-    private static void Main(string[] args)
+    public static void Main(string[] args)
     {
-        List<List<object>> accounts = new List<List<object>>()
-        {
-            new List<object> { "Adam Andersson", "9619", 10034590m },
-            new List<object> { "Alva Andersson", "1234", 12390m },
-        };
+        List<BankAccount> Accounts = new();
+        BankAccount account01 =
+            new()
+            {
+                Name = "Alva Andersson",
+                Pin = "1234",
+                Balance = 100m,
+            };
+        BankAccount account02 =
+            new()
+            {
+                Name = "Adam Andersson",
+                Pin = "1111",
+                Balance = 1000130m,
+            };
+        Accounts.Add(account01);
+        Accounts.Add(account02);
+
         bool hasWelcomed = false;
         bool loggedIn = false;
         int index = -1;
@@ -23,10 +44,10 @@ internal class Program
                     switch (firstMenuChoice)
                     {
                         case 1:
-                            RegisterAccountHolder(accounts);
+                            RegisterAccountHolder(Accounts);
                             break;
                         case 2:
-                            index = AttemptLogin(accounts);
+                            index = AttemptLogin(Accounts);
                             if (index >= 0)
                             {
                                 loggedIn = true;
@@ -45,8 +66,8 @@ internal class Program
             }
             while (loggedIn)
             {
-                decimal balance = (decimal)accounts[index][2];
-                string name = (string)accounts[index][0];
+                decimal balance = Accounts[index].Balance;
+                string name = Accounts[index].Name;
                 hasWelcomed = MenuMessage(name, hasWelcomed);
                 ShowLoggedInMenuOptions();
 
@@ -64,7 +85,7 @@ internal class Program
                                     "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
                                     balance
                                 );
-                                accounts[index][2] = balance;
+                                Accounts[index].Balance = balance;
                                 insideCase1 = false;
                             }
                             break;
@@ -79,7 +100,7 @@ internal class Program
                                     "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
                                     balance
                                 );
-                                accounts[index][2] = balance;
+                                Accounts[index].Balance = balance;
                                 insideCase2 = false;
                             }
                             break;
@@ -87,7 +108,7 @@ internal class Program
                         case 3:
                         {
                             Console.WriteLine(
-                                $"Ditt saldo är {FormatCurrency(GetBalance(accounts, index, balance))}."
+                                $"Ditt saldo är {FormatCurrency(GetBalance(Accounts, index, balance))}."
                             );
                             break;
                         }
@@ -109,7 +130,7 @@ internal class Program
                                 input = Console.ReadLine()?.ToLower() ?? string.Empty;
                                 if (input == "j")
                                 {
-                                    RemoveAccount(accounts, index);
+                                    RemoveAccount(Accounts, index);
                                     loggedIn = false;
                                 }
                                 else if (input == "n")
@@ -149,7 +170,7 @@ internal class Program
         }
     }
 
-    static int AttemptLogin(List<List<object>> accounts)
+    static int AttemptLogin(List<BankAccount> accounts)
     {
         int wrongentries = 0;
         string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
@@ -164,9 +185,9 @@ internal class Program
         return index - 1;
     }
 
-    static void RemoveAccount(List<List<object>> accounts, int index)
+    static void RemoveAccount(List<BankAccount> accounts, int index)
     {
-        decimal balance = (decimal)accounts[index][2];
+        decimal balance = accounts[index].Balance;
         if (balance != 0)
         {
             Console.WriteLine(
@@ -180,11 +201,11 @@ internal class Program
         accounts.RemoveAt(index);
     }
 
-    static bool VerifyPinCode(List<List<object>> accounts, string pinInput, out int index)
+    static bool VerifyPinCode(List<BankAccount> accounts, string pinInput, out int index)
     {
         for (int i = 0; i < accounts.Count; i++)
         {
-            if ((string)accounts[i][1] == pinInput)
+            if (accounts[i].Pin == pinInput)
             {
                 index = i;
                 Console.Clear();
@@ -319,7 +340,7 @@ internal class Program
         }
     }
 
-    static void RegisterAccountHolder(List<List<object>> accounts)
+    static void RegisterAccountHolder(List<BankAccount> accounts)
     {
         Console.WriteLine("---KONTOREGISTRERING---");
         Console.WriteLine("Ange ditt fullständiga namn:");
@@ -359,9 +380,15 @@ internal class Program
         return wrongEntries;
     }
 
-    static void CreateAccount(List<List<object>> accounts, string name, string pin, decimal deposit)
+    static void CreateAccount(List<BankAccount> accounts, string name, string pin, decimal deposit)
     {
-        accounts.Add(new List<object> { name, pin, deposit });
+        BankAccount bankAccount = new BankAccount
+        {
+            Name = name,
+            Pin = pin,
+            Balance = deposit,
+        };
+        accounts.Add(bankAccount);
     }
 
     static decimal DepositMoney(decimal balance, decimal deposit)
@@ -400,9 +427,9 @@ internal class Program
         return true;
     }
 
-    static decimal GetBalance(List<List<object>> accounts, int index, decimal balance)
+    static decimal GetBalance(List<BankAccount> accounts, int index, decimal balance)
     {
-        return (decimal)accounts[index][2];
+        return accounts[index].Balance;
     }
 
     static void ShowLoggedInMenuOptions()
