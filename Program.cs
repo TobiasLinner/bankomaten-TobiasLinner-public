@@ -324,9 +324,9 @@ internal class Program
         return balance;
     }
 
-    static string FormatCurrency(decimal balance)
+    static string FormatCurrency(decimal sum)
     {
-        return String.Format(new CultureInfo("sv-SE"), "{0:C2}", balance);
+        return String.Format(new CultureInfo("sv-SE"), "{0:C2}", sum);
     }
 
     static decimal GetValidDeposit()
