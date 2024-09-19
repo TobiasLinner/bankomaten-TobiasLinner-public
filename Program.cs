@@ -13,23 +13,21 @@ internal class Program
 {
     public static void Main(string[] args)
     {
-        List<BankAccount> Accounts = new();
-        BankAccount account01 =
-            new()
+        List<BankAccount> Accounts =
+        [
+            new BankAccount()
             {
                 Name = "Alva Andersson",
                 Pin = "1234",
                 Balance = 100m,
-            };
-        BankAccount account02 =
-            new()
+            },
+            new BankAccount()
             {
                 Name = "Adam Andersson",
                 Pin = "1111",
-                Balance = 1000130m,
-            };
-        Accounts.Add(account01);
-        Accounts.Add(account02);
+                Balance = 103232320m,
+            },
+        ];
 
         bool hasWelcomed = false;
         bool loggedIn = false;
