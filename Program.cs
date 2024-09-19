@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using System.Globalization;
+using System.Transactions;
 
 public class BankAccount
 {
@@ -8,7 +9,19 @@ public class BankAccount
     public string Pin { get; set; }
     public decimal Balance { get; set; }
 
-    public List<decimal> Transactions = new();
+    public List<Transaction> Transactions = new();
+}
+
+public class Transaction
+{
+    public decimal Amount { get; set; }
+    public DateTime TransactionTime { get; set; }
+
+    public Transaction(decimal amount)
+    {
+        Amount = amount;
+        TransactionTime = DateTime.Now;
+    }
 }
 
 internal class Program
@@ -22,7 +35,11 @@ internal class Program
                 Name = "Alva Andersson",
                 Pin = "1234",
                 Balance = 100m,
-                Transactions = [100, -200, -30],
+                Transactions = new List<Transaction>()
+                {
+                    new Transaction(100),
+                    new Transaction(324),
+                },
             },
             new BankAccount()
             {
@@ -246,36 +263,6 @@ internal class Program
         }
     }
 
-    /*  static decimal GetWithdrawInput(string prompt, decimal balance, out decimal amount)
-     {
-         amount = 0;
-         while (true)
-         {
-             Console.WriteLine(prompt);
-             string input = Console.ReadLine()?.ToLower() ?? string.Empty;
- 
-             if (input == "x")
-             {
-                 Console.WriteLine("Återvänder till menyn.");
-                 break;
-             }
-             else if (decimal.TryParse(input, out amount))
-             {
-                 Console.Clear();
-                 balance = WithdrawMoney(balance, amount);
-                 break;
-             }
-             else
-             {
-                 Console.WriteLine("Ogiltig inmatning. Försök igen.");
-             }
- 
-             Console.WriteLine("Tryck på valfri knapp för att återvända.");
-             Console.ReadKey();
-         }
- 
-         return balance;
-     } */
     static decimal GetDepositInput(string prompt, List<BankAccount> accounts, int index)
     {
         decimal balance = accounts[index].Balance;
@@ -293,7 +280,7 @@ internal class Program
             {
                 Console.Clear();
                 balance = DepositMoney(balance, amount);
-                accounts[index].Transactions.Add(amount);
+                accounts[index].Transactions.Add(new Transaction(amount));
                 break;
             }
             else
@@ -325,7 +312,7 @@ internal class Program
             {
                 Console.Clear();
                 balance = WithdrawMoney(balance, amount);
-                accounts[index].Transactions.Add(-amount);
+                accounts[index].Transactions.Add(new Transaction(-amount));
                 break;
             }
             else
@@ -404,18 +391,23 @@ internal class Program
     static void GetTransactions(List<BankAccount> accounts, int index)
     {
         Console.Clear();
-        foreach (decimal transaction in accounts[index].Transactions)
+        Console.WriteLine("      TRANSAKTIONER\t\tKLOCKSLAG");
+        foreach (Transaction transaction in accounts[index].Transactions)
         {
-            if (transaction > 0)
+            if (transaction.Amount > 0)
             {
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine(FormatCurrency(transaction));
+                Console.WriteLine(
+                    $"|\t{FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                );
                 Console.ResetColor();
             }
             else
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine(FormatCurrency(transaction));
+                Console.WriteLine(
+                    $"|\t{FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                );
                 Console.ResetColor();
             }
         }
