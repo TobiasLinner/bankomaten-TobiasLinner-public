@@ -7,6 +7,8 @@ public class BankAccount
     public string Name { get; set; }
     public string Pin { get; set; }
     public decimal Balance { get; set; }
+
+    public List<decimal> Transactions = new();
 }
 
 internal class Program
@@ -20,6 +22,7 @@ internal class Program
                 Name = "Alva Andersson",
                 Pin = "1234",
                 Balance = 100m,
+                Transactions = [100, -200, -30],
             },
             new BankAccount()
             {
@@ -96,9 +99,12 @@ internal class Program
                             {
                                 balance = GetWithdrawInput(
                                     "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
-                                    balance
+                                    balance,
+                                    out decimal amount
                                 );
+                                decimal negativeAmount = amount = -amount;
                                 Accounts[index].Balance = balance;
+                                Accounts[index].Transactions.Add(negativeAmount);
                                 insideCase2 = false;
                             }
                             break;
@@ -112,12 +118,17 @@ internal class Program
                         }
                         case 4:
                         {
+                            GetTransactions(Accounts, index);
+                            break;
+                        }
+                        case 5:
+                        {
                             Console.Clear();
                             Console.WriteLine("Loggar ut");
                             loggedIn = false;
                             break;
                         }
-                        case 5:
+                        case 6:
                         {
                             string input;
                             do
@@ -148,7 +159,7 @@ internal class Program
                             } while (String.IsNullOrWhiteSpace(input));
                             break;
                         }
-                        case 6:
+                        case 7:
                             Environment.Exit(0);
                             break;
                         default:
@@ -266,8 +277,9 @@ internal class Program
         }
     }
 
-    static decimal GetWithdrawInput(string prompt, decimal balance)
+    static decimal GetWithdrawInput(string prompt, decimal balance, out decimal amount)
     {
+        amount = 0;
         while (true)
         {
             Console.WriteLine(prompt);
@@ -278,7 +290,7 @@ internal class Program
                 Console.WriteLine("Återvänder till menyn.");
                 break;
             }
-            else if (decimal.TryParse(input, out decimal amount))
+            else if (decimal.TryParse(input, out amount))
             {
                 Console.Clear();
                 balance = WithdrawMoney(balance, amount);
@@ -355,6 +367,27 @@ internal class Program
             $"Välkommen till denna bank {fullName}\nSkriv ner din pinkod ({pinCode}).\nDitt nuvarande saldo är: {FormatCurrency(deposit)}"
         );
         CreateAccount(accounts, fullName, pinCode, deposit);
+    }
+
+    static void GetTransactions(List<BankAccount> accounts, int index)
+    {
+        Console.Clear();
+        foreach (decimal transaction in accounts[index].Transactions)
+        {
+            if (transaction > 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine(FormatCurrency(transaction));
+                Console.ResetColor();
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(FormatCurrency(transaction));
+                Console.ResetColor();
+            }
+        }
+        Console.ReadKey();
     }
 
     static int HandleWrongPinEntries(int wrongEntries)
@@ -435,9 +468,10 @@ internal class Program
         Console.WriteLine("1. Sätta in pengar");
         Console.WriteLine("2. Ta ut pengar");
         Console.WriteLine("3. Saldokontroll");
-        Console.WriteLine("4. Logga ut");
-        Console.WriteLine("5. Avveckla mitt bankkonto");
-        Console.WriteLine("6. Stäng ned programmet");
+        Console.WriteLine("4. Visa senaste kontoutdrag");
+        Console.WriteLine("5. Logga ut");
+        Console.WriteLine("6. Avveckla mitt bankkonto");
+        Console.WriteLine("7. Stäng ned programmet");
         Console.Write(">");
     }
 
