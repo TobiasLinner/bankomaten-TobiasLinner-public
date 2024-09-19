@@ -8,6 +8,7 @@ internal class Program
         [
             new Account() { name = "Alva Andersson", pin = "1234" },
             new Account() { name = "Adam Andersson", pin = "1111" },
+            new Account() { name = "Lucas Lindkvist", pin = "9619" },
         ];
 
         bool hasWelcomed = false;
