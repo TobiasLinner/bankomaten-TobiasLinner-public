@@ -19,4 +19,19 @@ class Utilities
         Console.WriteLine("Tryck på valfri knapp för att gå vidare.");
         Console.ReadKey();
     }
+
+    public static decimal GetValidDecimalInput(string prompt, string errorMessage)
+    {
+        decimal result;
+        while (true)
+        {
+            Console.Write(prompt);
+            if (decimal.TryParse(Console.ReadLine(), out result))
+            {
+                return result;
+            }
+
+            Console.WriteLine(errorMessage);
+        }
+    }
 }

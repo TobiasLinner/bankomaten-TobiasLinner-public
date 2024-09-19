@@ -48,9 +48,8 @@ internal class Program
             }
             while (loggedIn)
             {
-                decimal balance = Accounts[index].MoneyBalance();
-                string name = Accounts[index].name;
-                hasWelcomed = MenuMessage(name, hasWelcomed);
+                Account account = Accounts[index];
+                hasWelcomed = MenuMessage(account.name, hasWelcomed);
                 ShowLoggedInMenuOptions();
                 if (int.TryParse(Console.ReadLine(), out int menuChoice))
                 {
@@ -59,7 +58,12 @@ internal class Program
                         case 1:
                         {
                             Console.Clear();
-                            GetDepositInput("Ange belopp att sätta in: ", Accounts, index);
+                            decimal deposit = Utilities.GetValidDecimalInput(
+                                "Ange belopp att sätta in: ",
+                                "Ogiltigt, försök igen"
+                            );
+                            account.MoneyDeposit(deposit);
+
                             Utilities.PressKeyToProceed();
                             break;
                         }
@@ -100,13 +104,13 @@ internal class Program
                                 input = Console.ReadLine()?.ToLower() ?? string.Empty;
                                 if (input == "j")
                                 {
-                                    if (balance > 0)
+                                    if (account.MoneyBalance() > 0)
                                     {
                                         Console.WriteLine(
-                                            $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Utilities.FormatCurrency(balance)} som du hade kvar på kontot"
+                                            $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Utilities.FormatCurrency(account.MoneyBalance())} som du hade kvar på kontot"
                                         );
                                     }
-                                    else if (balance >= 0)
+                                    else
                                     {
                                         Console.WriteLine("Tack för din tid hos oss");
                                     }
@@ -143,10 +147,8 @@ internal class Program
 
     static void Generate10Accounts(List<Account> accounts)
     {
-        int y = 0;
-        for (int i = 0; i < 10; i++)
+        for (int i = 1; i <= 10; i++)
         {
-            y += 1;
             Account bankAccount = new Account
             {
                 name = "Bubba" + i,
@@ -164,16 +166,18 @@ internal class Program
     static int AttemptLogin(List<Account> accounts)
     {
         int wrongentries = 0;
-        string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
-        if (VerifyPinCode(accounts, pinInput, out int index))
+        while (wrongentries < 5)
         {
-            return index;
+            string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
+            if (VerifyPinCode(accounts, pinInput, out int index))
+            {
+                return index;
+            }
+
+            wrongentries = HandleWrongPinEntries(wrongentries);
         }
-        else
-        {
-            HandleWrongPinEntries(wrongentries);
-        }
-        return index - 1;
+        Environment.Exit(0);
+        return -1;
     }
 
     static bool VerifyPinCode(List<Account> accounts, string pinInput, out int index)
@@ -198,18 +202,12 @@ internal class Program
         {
             Console.Write(prompt);
             pinCode = Console.ReadLine() ?? string.Empty;
-            if (
-                !string.IsNullOrWhiteSpace(pinCode)
-                && pinCode.All(char.IsDigit)
-                && pinCode.Length == 4
-            )
+            if (pinCode.Length == 4 && pinCode.All(char.IsDigit))
             {
                 return pinCode;
             }
-            else
-            {
-                Console.WriteLine("Ogiltig pinkod");
-            }
+
+            Console.WriteLine("Ogiltig pinkod");
         }
     }
 
@@ -325,14 +323,13 @@ internal class Program
 
     static int HandleWrongPinEntries(int wrongEntries)
     {
+        wrongEntries += 1;
         int maxEntries = 5;
         if (wrongEntries < maxEntries)
         {
-            wrongEntries += 1;
             Console.Clear();
-            Console.WriteLine("Felaktig PINkod. Försök igen.");
             Console.WriteLine(
-                $"Du har försökt {wrongEntries} gånger av {maxEntries} möjliga försök."
+                $"Felaktig PINkod. Du har försökt {wrongEntries} gånger av {maxEntries} möjliga försök."
             );
         }
         else
