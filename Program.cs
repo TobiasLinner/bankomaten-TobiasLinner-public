@@ -170,8 +170,7 @@ internal class Program
 
     static int AttemptLogin(List<Account> accounts)
     {
-        int wrongentries = 0;
-        while (wrongentries < 5)
+        for (int wrongEntries = 0; wrongEntries < 5; wrongEntries++)
         {
             string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
             if (VerifyPinCode(accounts, pinInput, out int index))
@@ -179,8 +178,11 @@ internal class Program
                 return index;
             }
 
-            wrongentries = HandleWrongPinEntries(wrongentries);
+            Console.Clear();
+            Console.WriteLine($"Felaktig PIN-kod. Du har {wrongEntries + 1} av 5 försök kvar.");
         }
+
+        Console.WriteLine("Du har slagit fel PIN-kod för många gånger. Programmet avslutas.");
         Environment.Exit(0);
         return -1;
     }
@@ -275,26 +277,6 @@ internal class Program
             }
         }
         Console.ReadKey();
-    }
-
-    static int HandleWrongPinEntries(int wrongEntries)
-    {
-        wrongEntries += 1;
-        int maxEntries = 5;
-        if (wrongEntries < maxEntries)
-        {
-            Console.Clear();
-            Console.WriteLine(
-                $"Felaktig PINkod. Du har försökt {wrongEntries} gånger av {maxEntries} möjliga försök."
-            );
-        }
-        else
-        {
-            Console.WriteLine("Du har slagit fel pinkod för många gånger. Programmet avslutas.");
-            Environment.Exit(0);
-        }
-
-        return wrongEntries;
     }
 
     static void CreateAccount(List<Account> accounts, string name, string pin)
