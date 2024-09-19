@@ -182,7 +182,7 @@ internal class Program
             accounts[i].MoneyDeposit(Random.Shared.Next(1000, 100000));
 
             Console.WriteLine(
-                $"Skapade ett konto till {accounts[i].name} med ett saldo på {Utilities.FormatCurrency(accounts[i].MoneyBalance())}"
+                $"Skapade ett konto till {accounts[i].name} med ett saldo på {Utilities.FormatCurrency(accounts[i].MoneyBalance())} med pinkod {accounts[i].pin}"
             );
         }
     }
@@ -296,22 +296,6 @@ internal class Program
             }
         }
         Utilities.PressKeyToProceed();
-    }
-
-    static decimal GetValidDeposit()
-    {
-        decimal deposit = 0;
-        while (true)
-        {
-            if (!decimal.TryParse(Console.ReadLine(), out deposit))
-            {
-                Console.WriteLine("Ogiltigt belopp, ange enbart siffror");
-            }
-            else
-            {
-                return deposit;
-            }
-        }
     }
 
     static string GetValidCreationFullName()
