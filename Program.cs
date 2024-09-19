@@ -63,21 +63,26 @@ internal class Program
                                 "Ogiltigt, försök igen"
                             );
                             account.MoneyDeposit(deposit);
-
+                            Console.WriteLine($"Du satte in {Utilities.FormatCurrency(deposit)}");
                             Utilities.PressKeyToProceed();
                             break;
                         }
                         case 2:
                         {
                             Console.Clear();
-                            GetWithdrawInput("Ange belopp att ta ut: ", Accounts, index);
+                            decimal withdraw = Utilities.GetValidDecimalInput(
+                                "Ange belopp att ta ut: ",
+                                "Ogiltigt, försök igen"
+                            );
+                            account.MoneyWithdraw(withdraw);
+                            Console.WriteLine($"Du tog ut {Utilities.FormatCurrency(withdraw)}");
                             Utilities.PressKeyToProceed();
                             break;
                         }
                         case 3:
                         {
                             Console.WriteLine(
-                                $"Ditt saldo är {Utilities.FormatCurrency(Accounts[index].MoneyBalance())}."
+                                $"Ditt saldo är {Utilities.FormatCurrency(account.MoneyBalance())}."
                             );
                             break;
                         }
@@ -115,7 +120,7 @@ internal class Program
                                         Console.WriteLine("Tack för din tid hos oss");
                                     }
                                     loggedIn = false;
-                                    Accounts[index].RemoveAccount(Accounts);
+                                    account.RemoveAccount(Accounts);
                                 }
                                 else
                                 {
@@ -209,55 +214,6 @@ internal class Program
 
             Console.WriteLine("Ogiltig pinkod");
         }
-    }
-
-    static void GetDepositInput(string prompt, List<Account> accounts, int index)
-    {
-        string input = "";
-        do
-        {
-            Console.Write(prompt);
-            input = Console.ReadLine();
-            if (decimal.TryParse(input, out decimal amount))
-            {
-                Console.Clear();
-                accounts[index].MoneyDeposit(amount);
-                Console.WriteLine($"Du satte in {Utilities.FormatCurrency(amount)}");
-                break;
-            }
-            else
-            {
-                Console.WriteLine("Ogiltig inmatning, enbart siffror. Försök igen.");
-            }
-        } while (String.IsNullOrEmpty(input));
-    }
-
-    static void GetWithdrawInput(string prompt, List<Account> accounts, int index)
-    {
-        string input = "";
-        do
-        {
-            Console.Write(prompt);
-            input = Console.ReadLine();
-            if (decimal.TryParse(input, out decimal amount))
-            {
-                Console.Clear();
-                if (amount > accounts[index].MoneyBalance())
-                {
-                    Console.WriteLine("Medges ej");
-                }
-                else
-                {
-                    accounts[index].MoneyWithdraw(amount);
-                    Console.WriteLine($"Du tog ut {Utilities.FormatCurrency(amount)}");
-                }
-                break;
-            }
-            else
-            {
-                Console.WriteLine("Ogiltig inmatning, enbart siffror. Försök igen.");
-            }
-        } while (String.IsNullOrEmpty(input));
     }
 
     static string GetValidCreationFullName()
