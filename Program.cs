@@ -10,19 +10,14 @@ internal class Program
             {
                 name = "Alva Andersson",
                 pin = "1234",
-                balance = 424,
                 Transactions = new List<Transaction>()
                 {
                     new Transaction(100),
                     new Transaction(324),
+                    new Transaction(-424),
                 },
             },
-            new Account()
-            {
-                name = "Adam Andersson",
-                pin = "1111",
-                balance = 103232320,
-            },
+            new Account() { name = "Adam Andersson", pin = "1111" },
         ];
 
         bool hasWelcomed = false;
@@ -47,6 +42,9 @@ internal class Program
                                 loggedIn = true;
                             }
                             break;
+                        case 42:
+                            Generate10Accounts(Accounts);
+                            break;
                         case 3:
                             Environment.Exit(0);
                             break;
@@ -60,7 +58,7 @@ internal class Program
             }
             while (loggedIn)
             {
-                decimal balance = Accounts[index].balance;
+                decimal balance = Accounts[index].MoneyBalance();
                 string name = Accounts[index].name;
                 hasWelcomed = MenuMessage(name, hasWelcomed);
                 ShowLoggedInMenuOptions();
@@ -101,7 +99,7 @@ internal class Program
                         case 3:
                         {
                             Console.WriteLine(
-                                $"Ditt saldo är {FormatCurrency(Accounts[index].MoneyBalance())}."
+                                $"Ditt saldo är {Utilities.FormatCurrency(Accounts[index].MoneyBalance())}."
                             );
                             break;
                         }
@@ -131,7 +129,7 @@ internal class Program
                                     if (balance > 0)
                                     {
                                         Console.WriteLine(
-                                            $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Program.FormatCurrency(balance)} som du hade kvar på kontot"
+                                            $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Utilities.FormatCurrency(balance)} som du hade kvar på kontot"
                                         );
                                     }
                                     else if (balance >= 0)
@@ -141,19 +139,10 @@ internal class Program
                                     loggedIn = false;
                                     Accounts[index].RemoveAccount(Accounts);
                                 }
-                                else if (input == "n")
-                                {
-                                    Console.WriteLine(
-                                        "Tack för att du stannar!\nTryck på valfri knapp för att återvända"
-                                    );
-                                    Console.ReadKey();
-                                }
                                 else
                                 {
-                                    Console.WriteLine(
-                                        "Felaktig input, antar att du inte var säker..\nTryck på valfri knapp för att återvända"
-                                    );
-                                    Console.ReadKey();
+                                    Console.WriteLine("Antar att du inte var säker..\n");
+                                    Utilities.PressKeyToProceed();
                                 }
                             } while (String.IsNullOrWhiteSpace(input));
                             break;
@@ -178,9 +167,24 @@ internal class Program
         }
     }
 
-    public static string FormatCurrency(decimal sum)
+    static void Generate10Accounts(List<Account> accounts)
     {
-        return String.Format(new CultureInfo("sv-SE"), "{0:C2}", sum);
+        int y = 0;
+        for (int i = 2; i < 12; i++)
+        {
+            y += 1;
+            Account bankAccount = new Account
+            {
+                name = "Bubba" + y,
+                pin = Random.Shared.Next(1000, 9999).ToString(),
+            };
+            accounts.Add(bankAccount);
+            accounts[i].MoneyDeposit(Random.Shared.Next(1000, 100000));
+
+            Console.WriteLine(
+                $"Skapade ett konto till {accounts[i].name} med ett saldo på {Utilities.FormatCurrency(accounts[i].MoneyBalance())}"
+            );
+        }
     }
 
     static int AttemptLogin(List<Account> accounts)
@@ -237,7 +241,6 @@ internal class Program
 
     static void GetDepositInput(string prompt, List<Account> accounts, int index)
     {
-        decimal balance = accounts[index].balance;
         while (true)
         {
             Console.WriteLine(prompt);
@@ -258,10 +261,8 @@ internal class Program
             {
                 Console.WriteLine("Ogiltig inmatning. Försök igen.");
             }
-
-            Console.WriteLine("Tryck på valfri knapp för att återvända.");
-            Console.ReadKey();
         }
+        Utilities.PressKeyToProceed();
     }
 
     static void GetWithdrawInput(string prompt, List<Account> accounts, int index)
@@ -279,17 +280,22 @@ internal class Program
             else if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
-                accounts[index].MoneyWithdraw(amount);
+                if (amount > accounts[index].MoneyBalance())
+                {
+                    Console.WriteLine("Medges ej");
+                }
+                else
+                {
+                    accounts[index].MoneyWithdraw(amount);
+                }
                 break;
             }
             else
             {
                 Console.WriteLine("Ogiltig inmatning. Försök igen.");
             }
-
-            Console.WriteLine("Tryck på valfri knapp för att återvända.");
-            Console.ReadKey();
         }
+        Utilities.PressKeyToProceed();
     }
 
     static decimal GetValidDeposit()
@@ -335,17 +341,12 @@ internal class Program
         Console.WriteLine("Ange ditt fullständiga namn:");
         string fullName = GetValidCreationFullName();
         string pinCode = GetValidPinCode("\nAnge önskad pinkod (fyra siffror): ");
-        Console.WriteLine(
-            "Hur mycket riksdaler vill du sätta in på ditt nya konto? om inget - Ange 0."
-        );
-        Console.Write("SEK: ");
-        decimal deposit = GetValidDeposit();
         Console.Clear();
 
         Console.WriteLine(
-            $"Välkommen till denna bank {fullName}\nSkriv ner din pinkod ({pinCode}).\nDitt nuvarande saldo är: {FormatCurrency(deposit)}"
+            $"Välkommen till denna bank {fullName}\nSkriv ner din pinkod ({pinCode})."
         );
-        CreateAccount(accounts, fullName, pinCode, deposit);
+        CreateAccount(accounts, fullName, pinCode);
     }
 
     static void GetTransactions(List<Account> accounts, int index)
@@ -358,7 +359,7 @@ internal class Program
             {
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine(
-                    $"|\t{FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                    $"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
                 );
                 Console.ResetColor();
             }
@@ -366,7 +367,7 @@ internal class Program
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine(
-                    $"|\t{FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                    $"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
                 );
                 Console.ResetColor();
             }
@@ -395,14 +396,9 @@ internal class Program
         return wrongEntries;
     }
 
-    static void CreateAccount(List<Account> accounts, string name, string pin, decimal deposit)
+    static void CreateAccount(List<Account> accounts, string name, string pin)
     {
-        Account bankAccount = new Account
-        {
-            name = name,
-            pin = pin,
-            balance = deposit,
-        };
+        Account bankAccount = new() { name = name, pin = pin };
         accounts.Add(bankAccount);
     }
 
@@ -419,11 +415,6 @@ internal class Program
         }
         return true;
     }
-
-    /*     static decimal GetBalance(List<Account> accounts, int index, decimal balance)
-        {
-            return accounts[index].balance;
-        } */
 
     static void ShowLoggedInMenuOptions()
     {
@@ -443,6 +434,7 @@ internal class Program
         Console.WriteLine("1. Starta upp bankkonto");
         Console.WriteLine("2. Logga in på befintligt konto");
         Console.WriteLine("3. Stäng ned programmet");
+        Console.WriteLine("42. BONUSALTERNATIV - Skapa 10 konton med slumpad balans");
         Console.Write(">");
     }
 }

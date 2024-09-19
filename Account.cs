@@ -2,7 +2,8 @@ public class Account
 {
     public required string name { get; set; }
     public required string pin { get; set; }
-    public decimal balance { get; set; }
+    private decimal balance;
+    public decimal exampleStartMoney => balance;
     public List<Transaction> Transactions = new();
 
     public void RemoveAccount(List<Account> accounts)
@@ -12,8 +13,11 @@ public class Account
 
     public void MoneyDeposit(decimal amount)
     {
-        balance += amount;
-        Transactions.Add(new Transaction(amount));
+        if (amount > 0)
+        {
+            balance += amount;
+            Transactions.Add(new Transaction(amount));
+        }
     }
 
     public void MoneyWithdraw(decimal amount)
@@ -22,10 +26,6 @@ public class Account
         {
             balance -= amount;
             Transactions.Add(new Transaction(-amount));
-        }
-        else
-        {
-            Console.WriteLine("Medges ej");
         }
     }
 
