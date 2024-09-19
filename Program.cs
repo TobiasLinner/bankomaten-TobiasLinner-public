@@ -6,17 +6,7 @@ internal class Program
     {
         List<Account> Accounts =
         [
-            new Account()
-            {
-                name = "Alva Andersson",
-                pin = "1234",
-                Transactions = new List<Transaction>()
-                {
-                    new Transaction(100),
-                    new Transaction(324),
-                    new Transaction(-424),
-                },
-            },
+            new Account() { name = "Alva Andersson", pin = "1234" },
             new Account() { name = "Adam Andersson", pin = "1111" },
         ];
 
@@ -69,31 +59,15 @@ internal class Program
                         case 1:
                         {
                             Console.Clear();
-                            bool insideCase1 = true;
-                            while (insideCase1)
-                            {
-                                GetDepositInput(
-                                    "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
-                                    Accounts,
-                                    index
-                                );
-                                insideCase1 = false;
-                            }
+                            GetDepositInput("Ange belopp att sätta in: ", Accounts, index);
+                            Utilities.PressKeyToProceed();
                             break;
                         }
                         case 2:
                         {
                             Console.Clear();
-                            bool insideCase2 = true;
-                            while (insideCase2)
-                            {
-                                GetWithdrawInput(
-                                    "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
-                                    Accounts,
-                                    index
-                                );
-                                insideCase2 = false;
-                            }
+                            GetWithdrawInput("Ange belopp att ta ut: ", Accounts, index);
+                            Utilities.PressKeyToProceed();
                             break;
                         }
                         case 3:
@@ -241,43 +215,33 @@ internal class Program
 
     static void GetDepositInput(string prompt, List<Account> accounts, int index)
     {
-        while (true)
+        string input = "";
+        do
         {
-            Console.WriteLine(prompt);
-            string input = Console.ReadLine()?.ToLower() ?? string.Empty;
-
-            if (input == "x")
-            {
-                Console.WriteLine("Återvänder till menyn.");
-                break;
-            }
-            else if (decimal.TryParse(input, out decimal amount))
+            Console.Write(prompt);
+            input = Console.ReadLine();
+            if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
                 accounts[index].MoneyDeposit(amount);
+                Console.WriteLine($"Du satte in {Utilities.FormatCurrency(amount)}");
                 break;
             }
             else
             {
-                Console.WriteLine("Ogiltig inmatning. Försök igen.");
+                Console.WriteLine("Ogiltig inmatning, enbart siffror. Försök igen.");
             }
-        }
-        Utilities.PressKeyToProceed();
+        } while (String.IsNullOrEmpty(input));
     }
 
     static void GetWithdrawInput(string prompt, List<Account> accounts, int index)
     {
-        while (true)
+        string input = "";
+        do
         {
-            Console.WriteLine(prompt);
-            string input = Console.ReadLine()?.ToLower() ?? string.Empty;
-
-            if (input == "x")
-            {
-                Console.WriteLine("Återvänder till menyn.");
-                break;
-            }
-            else if (decimal.TryParse(input, out decimal amount))
+            Console.Write(prompt);
+            input = Console.ReadLine();
+            if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
                 if (amount > accounts[index].MoneyBalance())
@@ -287,15 +251,15 @@ internal class Program
                 else
                 {
                     accounts[index].MoneyWithdraw(amount);
+                    Console.WriteLine($"Du tog ut {Utilities.FormatCurrency(amount)}");
                 }
                 break;
             }
             else
             {
-                Console.WriteLine("Ogiltig inmatning. Försök igen.");
+                Console.WriteLine("Ogiltig inmatning, enbart siffror. Försök igen.");
             }
-        }
-        Utilities.PressKeyToProceed();
+        } while (String.IsNullOrEmpty(input));
     }
 
     static string GetValidCreationFullName()
