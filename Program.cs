@@ -84,7 +84,8 @@ internal class Program
                             {
                                 balance = GetDepositInput(
                                     "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
-                                    balance
+                                    Accounts,
+                                    index
                                 );
                                 Accounts[index].Balance = balance;
                                 insideCase1 = false;
@@ -223,36 +224,6 @@ internal class Program
         return false;
     }
 
-    static decimal GetDepositInput(string prompt, decimal balance)
-    {
-        while (true)
-        {
-            Console.WriteLine(prompt);
-            string input = Console.ReadLine()?.ToLower() ?? string.Empty;
-
-            if (input == "x")
-            {
-                Console.WriteLine("Återvänder till menyn.");
-                break;
-            }
-            else if (decimal.TryParse(input, out decimal amount))
-            {
-                Console.Clear();
-                balance = DepositMoney(balance, amount);
-                break;
-            }
-            else
-            {
-                Console.WriteLine("Ogiltig inmatning. Försök igen.");
-            }
-
-            Console.WriteLine("Tryck på valfri knapp för att återvända.");
-            Console.ReadKey();
-        }
-
-        return balance;
-    }
-
     static string GetValidPinCode(string prompt)
     {
         string pinCode;
@@ -305,6 +276,38 @@ internal class Program
  
          return balance;
      } */
+    static decimal GetDepositInput(string prompt, List<BankAccount> accounts, int index)
+    {
+        decimal balance = accounts[index].Balance;
+        while (true)
+        {
+            Console.WriteLine(prompt);
+            string input = Console.ReadLine()?.ToLower() ?? string.Empty;
+
+            if (input == "x")
+            {
+                Console.WriteLine("Återvänder till menyn.");
+                break;
+            }
+            else if (decimal.TryParse(input, out decimal amount))
+            {
+                Console.Clear();
+                balance = DepositMoney(balance, amount);
+                accounts[index].Transactions.Add(amount);
+                break;
+            }
+            else
+            {
+                Console.WriteLine("Ogiltig inmatning. Försök igen.");
+            }
+
+            Console.WriteLine("Tryck på valfri knapp för att återvända.");
+            Console.ReadKey();
+        }
+
+        return balance;
+    }
+
     static decimal GetWithdrawInput(string prompt, List<BankAccount> accounts, int index)
     {
         decimal balance = accounts[index].Balance;
