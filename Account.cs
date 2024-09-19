@@ -3,7 +3,6 @@ public class Account
     public required string name { get; set; }
     public required string pin { get; set; }
     private decimal balance;
-    public decimal exampleStartMoney => balance;
     public List<Transaction> Transactions = new();
 
     public void RemoveAccount(List<Account> accounts)
