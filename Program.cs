@@ -1,7 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Drawing;
-using System.Globalization;
-using System.Transactions;
+﻿using System.Globalization;
 
 public class BankAccount
 {
