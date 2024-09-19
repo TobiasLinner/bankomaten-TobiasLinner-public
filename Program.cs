@@ -1,17 +1,5 @@
 ﻿using System.Globalization;
 
-public class Transaction
-{
-    public decimal Amount { get; set; }
-    public DateTime TransactionTime { get; set; }
-
-    public Transaction(decimal amount)
-    {
-        Amount = amount;
-        TransactionTime = DateTime.Now;
-    }
-}
-
 internal class Program
 {
     public static void Main(string[] args)
