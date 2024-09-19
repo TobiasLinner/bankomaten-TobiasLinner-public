@@ -10,7 +10,29 @@ public class Account
         accounts.Remove(this);
     }
 
-    public void Deposit(decimal amount) { }
+    public void MoneyDeposit(decimal amount)
+    {
+        balance += amount;
+        Transactions.Add(new Transaction(amount));
+    }
+
+    public void MoneyWithdraw(decimal amount)
+    {
+        if (amount <= balance)
+        {
+            balance -= amount;
+            Transactions.Add(new Transaction(-amount));
+        }
+        else
+        {
+            Console.WriteLine("Medges ej");
+        }
+    }
+
+    public decimal MoneyBalance()
+    {
+        return balance;
+    }
 }
 
 public class Transaction

@@ -64,7 +64,6 @@ internal class Program
                 string name = Accounts[index].name;
                 hasWelcomed = MenuMessage(name, hasWelcomed);
                 ShowLoggedInMenuOptions();
-
                 if (int.TryParse(Console.ReadLine(), out int menuChoice))
                 {
                     switch (menuChoice)
@@ -75,12 +74,11 @@ internal class Program
                             bool insideCase1 = true;
                             while (insideCase1)
                             {
-                                balance = GetDepositInput(
+                                GetDepositInput(
                                     "Ange summa att sätta in. Endast siffror. (X för att återvända till menyn.)",
                                     Accounts,
                                     index
                                 );
-                                Accounts[index].balance = balance;
                                 insideCase1 = false;
                             }
                             break;
@@ -91,12 +89,11 @@ internal class Program
                             bool insideCase2 = true;
                             while (insideCase2)
                             {
-                                balance = GetWithdrawInput(
+                                GetWithdrawInput(
                                     "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
                                     Accounts,
                                     index
                                 );
-                                Accounts[index].balance = balance;
                                 insideCase2 = false;
                             }
                             break;
@@ -104,7 +101,7 @@ internal class Program
                         case 3:
                         {
                             Console.WriteLine(
-                                $"Ditt saldo är {FormatCurrency(GetBalance(Accounts, index, balance))}."
+                                $"Ditt saldo är {FormatCurrency(Accounts[index].MoneyBalance())}."
                             );
                             break;
                         }
@@ -238,7 +235,7 @@ internal class Program
         }
     }
 
-    static decimal GetDepositInput(string prompt, List<Account> accounts, int index)
+    static void GetDepositInput(string prompt, List<Account> accounts, int index)
     {
         decimal balance = accounts[index].balance;
         while (true)
@@ -254,8 +251,7 @@ internal class Program
             else if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
-                balance = DepositMoney(balance, amount);
-                accounts[index].Transactions.Add(new Transaction(amount));
+                accounts[index].MoneyDeposit(amount);
                 break;
             }
             else
@@ -266,13 +262,10 @@ internal class Program
             Console.WriteLine("Tryck på valfri knapp för att återvända.");
             Console.ReadKey();
         }
-
-        return balance;
     }
 
-    static decimal GetWithdrawInput(string prompt, List<Account> accounts, int index)
+    static void GetWithdrawInput(string prompt, List<Account> accounts, int index)
     {
-        decimal balance = accounts[index].balance;
         while (true)
         {
             Console.WriteLine(prompt);
@@ -286,8 +279,7 @@ internal class Program
             else if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
-                balance = WithdrawMoney(balance, amount);
-                accounts[index].Transactions.Add(new Transaction(-amount));
+                accounts[index].MoneyWithdraw(amount);
                 break;
             }
             else
@@ -298,8 +290,6 @@ internal class Program
             Console.WriteLine("Tryck på valfri knapp för att återvända.");
             Console.ReadKey();
         }
-
-        return balance;
     }
 
     static decimal GetValidDeposit()
@@ -416,28 +406,6 @@ internal class Program
         accounts.Add(bankAccount);
     }
 
-    static decimal DepositMoney(decimal balance, decimal deposit)
-    {
-        balance += deposit;
-        Console.WriteLine($"Du satte in {FormatCurrency(deposit)} på ditt konto.");
-        return balance;
-    }
-
-    static decimal WithdrawMoney(decimal balance, decimal withdraw)
-    {
-        if (withdraw <= balance)
-        {
-            Console.Clear();
-            balance -= withdraw;
-            Console.WriteLine($"Du tog ut {FormatCurrency(withdraw)} från ditt konto.");
-        }
-        else
-        {
-            Console.WriteLine("Medges ej. För lite pengar på kontot.");
-        }
-        return balance;
-    }
-
     static bool MenuMessage(string name, bool hasWelcomed)
     {
         if (!hasWelcomed)
@@ -452,10 +420,10 @@ internal class Program
         return true;
     }
 
-    static decimal GetBalance(List<Account> accounts, int index, decimal balance)
-    {
-        return accounts[index].balance;
-    }
+    /*     static decimal GetBalance(List<Account> accounts, int index, decimal balance)
+        {
+            return accounts[index].balance;
+        } */
 
     static void ShowLoggedInMenuOptions()
     {
