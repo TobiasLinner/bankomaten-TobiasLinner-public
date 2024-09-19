@@ -99,12 +99,10 @@ internal class Program
                             {
                                 balance = GetWithdrawInput(
                                     "Ange summa att ta ut. Endast siffror. (Mata in X för att återvända till menyn.)",
-                                    balance,
-                                    out decimal amount
+                                    Accounts,
+                                    index
                                 );
-                                decimal negativeAmount = amount = -amount;
                                 Accounts[index].Balance = balance;
-                                Accounts[index].Transactions.Add(negativeAmount);
                                 insideCase2 = false;
                             }
                             break;
@@ -277,9 +275,39 @@ internal class Program
         }
     }
 
-    static decimal GetWithdrawInput(string prompt, decimal balance, out decimal amount)
+    /*  static decimal GetWithdrawInput(string prompt, decimal balance, out decimal amount)
+     {
+         amount = 0;
+         while (true)
+         {
+             Console.WriteLine(prompt);
+             string input = Console.ReadLine()?.ToLower() ?? string.Empty;
+ 
+             if (input == "x")
+             {
+                 Console.WriteLine("Återvänder till menyn.");
+                 break;
+             }
+             else if (decimal.TryParse(input, out amount))
+             {
+                 Console.Clear();
+                 balance = WithdrawMoney(balance, amount);
+                 break;
+             }
+             else
+             {
+                 Console.WriteLine("Ogiltig inmatning. Försök igen.");
+             }
+ 
+             Console.WriteLine("Tryck på valfri knapp för att återvända.");
+             Console.ReadKey();
+         }
+ 
+         return balance;
+     } */
+    static decimal GetWithdrawInput(string prompt, List<BankAccount> accounts, int index)
     {
-        amount = 0;
+        decimal balance = accounts[index].Balance;
         while (true)
         {
             Console.WriteLine(prompt);
@@ -290,10 +318,11 @@ internal class Program
                 Console.WriteLine("Återvänder till menyn.");
                 break;
             }
-            else if (decimal.TryParse(input, out amount))
+            else if (decimal.TryParse(input, out decimal amount))
             {
                 Console.Clear();
                 balance = WithdrawMoney(balance, amount);
+                accounts[index].Transactions.Add(-amount);
                 break;
             }
             else
