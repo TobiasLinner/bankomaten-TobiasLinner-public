@@ -1,14 +1,5 @@
 ﻿using System.Globalization;
 
-public class BankAccount
-{
-    public string Name { get; set; }
-    public string Pin { get; set; }
-    public decimal Balance { get; set; }
-
-    public List<Transaction> Transactions = new();
-}
-
 public class Transaction
 {
     public decimal Amount { get; set; }
@@ -25,24 +16,24 @@ internal class Program
 {
     public static void Main(string[] args)
     {
-        List<BankAccount> Accounts =
+        List<Account> Accounts =
         [
-            new BankAccount()
+            new Account()
             {
-                Name = "Alva Andersson",
-                Pin = "1234",
-                Balance = 100m,
+                name = "Alva Andersson",
+                pin = "1234",
+                balance = 424,
                 Transactions = new List<Transaction>()
                 {
                     new Transaction(100),
                     new Transaction(324),
                 },
             },
-            new BankAccount()
+            new Account()
             {
-                Name = "Adam Andersson",
-                Pin = "1111",
-                Balance = 103232320m,
+                name = "Adam Andersson",
+                pin = "1111",
+                balance = 103232320,
             },
         ];
 
@@ -81,8 +72,8 @@ internal class Program
             }
             while (loggedIn)
             {
-                decimal balance = Accounts[index].Balance;
-                string name = Accounts[index].Name;
+                decimal balance = Accounts[index].balance;
+                string name = Accounts[index].name;
                 hasWelcomed = MenuMessage(name, hasWelcomed);
                 ShowLoggedInMenuOptions();
 
@@ -101,7 +92,7 @@ internal class Program
                                     Accounts,
                                     index
                                 );
-                                Accounts[index].Balance = balance;
+                                Accounts[index].balance = balance;
                                 insideCase1 = false;
                             }
                             break;
@@ -117,7 +108,7 @@ internal class Program
                                     Accounts,
                                     index
                                 );
-                                Accounts[index].Balance = balance;
+                                Accounts[index].balance = balance;
                                 insideCase2 = false;
                             }
                             break;
@@ -152,8 +143,18 @@ internal class Program
                                 input = Console.ReadLine()?.ToLower() ?? string.Empty;
                                 if (input == "j")
                                 {
-                                    RemoveAccount(Accounts, index);
+                                    if (balance > 0)
+                                    {
+                                        Console.WriteLine(
+                                            $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {Program.FormatCurrency(balance)} som du hade kvar på kontot"
+                                        );
+                                    }
+                                    else if (balance >= 0)
+                                    {
+                                        Console.WriteLine("Tack för din tid hos oss");
+                                    }
                                     loggedIn = false;
+                                    Accounts[index].RemoveAccount(Accounts);
                                 }
                                 else if (input == "n")
                                 {
@@ -192,7 +193,12 @@ internal class Program
         }
     }
 
-    static int AttemptLogin(List<BankAccount> accounts)
+    public static string FormatCurrency(decimal sum)
+    {
+        return String.Format(new CultureInfo("sv-SE"), "{0:C2}", sum);
+    }
+
+    static int AttemptLogin(List<Account> accounts)
     {
         int wrongentries = 0;
         string pinInput = GetValidPinCode("Ange korrekt pinkod: ");
@@ -207,27 +213,11 @@ internal class Program
         return index - 1;
     }
 
-    static void RemoveAccount(List<BankAccount> accounts, int index)
-    {
-        decimal balance = accounts[index].Balance;
-        if (balance != 0)
-        {
-            Console.WriteLine(
-                $"Tack för ditt sammarbete hittills, här får du en värdeavi med kvarvarande {FormatCurrency(balance)} som du hade kvar på kontot"
-            );
-        }
-        else
-        {
-            Console.WriteLine("Tack för din tid hos oss");
-        }
-        accounts.RemoveAt(index);
-    }
-
-    static bool VerifyPinCode(List<BankAccount> accounts, string pinInput, out int index)
+    static bool VerifyPinCode(List<Account> accounts, string pinInput, out int index)
     {
         for (int i = 0; i < accounts.Count; i++)
         {
-            if (accounts[i].Pin == pinInput)
+            if (accounts[i].pin == pinInput)
             {
                 index = i;
                 Console.Clear();
@@ -260,9 +250,9 @@ internal class Program
         }
     }
 
-    static decimal GetDepositInput(string prompt, List<BankAccount> accounts, int index)
+    static decimal GetDepositInput(string prompt, List<Account> accounts, int index)
     {
-        decimal balance = accounts[index].Balance;
+        decimal balance = accounts[index].balance;
         while (true)
         {
             Console.WriteLine(prompt);
@@ -292,9 +282,9 @@ internal class Program
         return balance;
     }
 
-    static decimal GetWithdrawInput(string prompt, List<BankAccount> accounts, int index)
+    static decimal GetWithdrawInput(string prompt, List<Account> accounts, int index)
     {
-        decimal balance = accounts[index].Balance;
+        decimal balance = accounts[index].balance;
         while (true)
         {
             Console.WriteLine(prompt);
@@ -322,11 +312,6 @@ internal class Program
         }
 
         return balance;
-    }
-
-    static string FormatCurrency(decimal sum)
-    {
-        return String.Format(new CultureInfo("sv-SE"), "{0:C2}", sum);
     }
 
     static decimal GetValidDeposit()
@@ -366,7 +351,7 @@ internal class Program
         }
     }
 
-    static void RegisterAccountHolder(List<BankAccount> accounts)
+    static void RegisterAccountHolder(List<Account> accounts)
     {
         Console.WriteLine("---KONTOREGISTRERING---");
         Console.WriteLine("Ange ditt fullständiga namn:");
@@ -385,10 +370,10 @@ internal class Program
         CreateAccount(accounts, fullName, pinCode, deposit);
     }
 
-    static void GetTransactions(List<BankAccount> accounts, int index)
+    static void GetTransactions(List<Account> accounts, int index)
     {
         Console.Clear();
-        Console.WriteLine("      TRANSAKTIONER\t\tKLOCKSLAG");
+        Console.WriteLine("      TRANSAKTIONER\t\t  KLOCKSLAG");
         foreach (Transaction transaction in accounts[index].Transactions)
         {
             if (transaction.Amount > 0)
@@ -432,13 +417,13 @@ internal class Program
         return wrongEntries;
     }
 
-    static void CreateAccount(List<BankAccount> accounts, string name, string pin, decimal deposit)
+    static void CreateAccount(List<Account> accounts, string name, string pin, decimal deposit)
     {
-        BankAccount bankAccount = new BankAccount
+        Account bankAccount = new Account
         {
-            Name = name,
-            Pin = pin,
-            Balance = deposit,
+            name = name,
+            pin = pin,
+            balance = deposit,
         };
         accounts.Add(bankAccount);
     }
@@ -479,9 +464,9 @@ internal class Program
         return true;
     }
 
-    static decimal GetBalance(List<BankAccount> accounts, int index, decimal balance)
+    static decimal GetBalance(List<Account> accounts, int index, decimal balance)
     {
-        return accounts[index].Balance;
+        return accounts[index].balance;
     }
 
     static void ShowLoggedInMenuOptions()
