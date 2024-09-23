@@ -37,13 +37,13 @@ class Utilities
     }
 
     //Konverterbar till int?
-    public static decimal GetValidIntInput(string prompt, string errorMessage)
+    public static int GetValidIntInput(string prompt, string errorMessage)
     {
-        decimal result;
+        int result;
         while (true)
         {
             Console.Write(prompt);
-            if (decimal.TryParse(Console.ReadLine(), out result))
+            if (int.TryParse(Console.ReadLine(), out result))
             {
                 return result;
             }

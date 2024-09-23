@@ -1,9 +1,19 @@
 public class Account
 {
-    public required string name { get; set; }
-    public required string pin { get; set; }
-    private decimal balance;
+    private int _accountNumber;
+    private decimal _balance;
     public List<Transaction> Transactions = new();
+
+
+    public Account(int accnumber)
+    {
+        _accountNumber = accnumber;
+    }
+
+    public int GetAccountNumber()
+    {
+        return _accountNumber;
+    }
 
     public void RemoveAccount(List<Account> accounts)
     {
@@ -14,23 +24,23 @@ public class Account
     {
         if (amount > 0)
         {
-            balance += amount;
+            _balance += amount;
             Transactions.Add(new Transaction(amount));
         }
     }
 
     public void MoneyWithdraw(decimal amount)
     {
-        if (amount <= balance)
+        if (amount <= _balance)
         {
-            balance -= amount;
+            _balance -= amount;
             Transactions.Add(new Transaction(-amount));
         }
     }
 
-    public decimal MoneyBalance()
+    public decimal GetBalance()
     {
-        return balance;
+        return _balance;
     }
 }
 

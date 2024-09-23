@@ -1,10 +1,16 @@
-public class Customer { }
+public class Customer
+{
+    public string Name { get; set; }
+    public string Password { get; set; }
 
-/* Gör en ny klass för Customer. Ge den dessa värden:
-String name
-String password (tidigare pin)
-List<Account>
-Ändra Account-klassen så att den bara innehåller dessa värden:
-Int balance
-Int accountNumber
- */
+    public List<Account> bankaccounts = new();
+
+    public Customer(string name, string password)
+    {
+        Name = name;
+        Password = password;
+        bankaccounts.Add(new Account(1001));
+    }
+
+}
+
