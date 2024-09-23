@@ -12,5 +12,10 @@ public class Customer
         bankaccounts.Add(new Account(1001));
     }
 
+    public override string ToString()
+    {
+        return $"Namn: {Name}, Lösenord: {Password}";
+    }
+
 }
 

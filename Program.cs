@@ -5,15 +5,8 @@ internal class Program
 {
     public static void Main(string[] args)
     {
-
-        List<Customer> customers = new List<Customer>();
-        Customer customer1 = new Customer("Alva Andersson", "1234");
-        customers.Add(customer1);
-        foreach (var item in customer1.bankaccounts)
-        {
-            System.Console.WriteLine(item);
-        }
-
+        UserCredentials userCredentials = new();
+        List<Customer> customers = userCredentials.ReadTextFile();
         bool hasWelcomed = false;
         bool loggedIn = false;
         int currentCustomerIndex = -1;
