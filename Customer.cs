@@ -9,13 +9,11 @@ public class Customer
     {
         Name = name;
         Password = password;
-        bankaccounts.Add(new Account(1001));
+        List<Account> bankaccounts = [new Account(1001, 0), new Account(1002, 0)];
+        /*      -- Samma sak som
+                -- List<Account> bankaccounts = new();
+                -- bankaccounts.Add(new Account(1001, 0));
+                --
+                -- */
     }
-
-    public override string ToString()
-    {
-        return $"Namn: {Name}, Lösenord: {Password}";
-    }
-
 }
-

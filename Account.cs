@@ -1,18 +1,18 @@
 public class Account
 {
-    private int _accountNumber;
+    private int _CustomerID { get; set; }
     private decimal _balance;
     public List<Transaction> Transactions = new();
 
-
-    public Account(int accnumber)
+    public Account(int accnumber, decimal balance)
     {
-        _accountNumber = accnumber;
+        _CustomerID = accnumber;
+        _balance = balance;
     }
 
-    public int GetAccountNumber()
+    public int GetCustomerID()
     {
-        return _accountNumber;
+        return _CustomerID;
     }
 
     public void RemoveAccount(List<Account> accounts)

@@ -5,8 +5,10 @@ internal class Program
 {
     public static void Main(string[] args)
     {
-        UserCredentials userCredentials = new();
-        List<Customer> customers = userCredentials.ReadTextFile();
+        List<Customer> customers = new List<Customer>();
+        Customer customer1 = new Customer("Alva Andersson", "1234");
+        customers.Add(customer1);
+
         bool hasWelcomed = false;
         bool loggedIn = false;
         int currentCustomerIndex = -1;
@@ -60,44 +62,44 @@ internal class Program
                     switch (menuChoice)
                     {
                         case 1:
-                            {
-                                DepositPage(currentCustomer);
-                                break;
-                            }
+                        {
+                            DepositPage(currentCustomer);
+                            break;
+                        }
                         case 2:
-                            {
-                                WithdrawPage(currentCustomer);
-                                break;
-                            }
+                        {
+                            WithdrawPage(currentCustomer);
+                            break;
+                        }
                         case 3:
-                            {
-                                BalancePage(currentCustomer);
-                                break;
-                            }
+                        {
+                            BalancePage(currentCustomer);
+                            break;
+                        }
                         case 4:
-                            {
-                                GetTransactions(currentCustomer);
-                                break;
-                            }
+                        {
+                            GetTransactions(currentCustomer);
+                            break;
+                        }
                         case 5:
-                            {
-                                loggedIn = LogoutPage();
-                                break;
-                            }
+                        {
+                            loggedIn = LogoutPage();
+                            break;
+                        }
                         case 6:
-                            {
-                                RemoveAccountPage(customers, currentCustomer);
-                                loggedIn = false;
-                                break;
-                            }
+                        {
+                            RemoveAccountPage(customers, currentCustomer);
+                            loggedIn = false;
+                            break;
+                        }
                         case 7:
                             Environment.Exit(0);
                             break;
                         default:
-                            {
-                                Console.WriteLine("Ogiltigt menyval.");
-                                break;
-                            }
+                        {
+                            Console.WriteLine("Ogiltigt menyval.");
+                            break;
+                        }
                     }
                 }
                 else
@@ -136,7 +138,9 @@ internal class Program
     {
         foreach (var account in customer.bankaccounts)
         {
-            Console.WriteLine($"Konto {account.GetAccountNumber()} har ett saldo på {Utilities.FormatCurrency(account.GetBalance())} kr.");
+            Console.WriteLine(
+                $"Konto {account.GetCustomerID()} har ett saldo på {Utilities.FormatCurrency(account.GetBalance())} kr."
+            );
         }
     }
 
@@ -150,16 +154,19 @@ internal class Program
         foreach (var account in customer.bankaccounts)
         {
             Console.WriteLine("------------------");
-            Console.WriteLine($"Kontonummer: {account.GetAccountNumber()}");
+            Console.WriteLine($"Kontonummer: {account.GetCustomerID()}");
             Console.WriteLine($"Saldo: {Utilities.FormatCurrency(account.GetBalance())}");
             Console.WriteLine("------------------");
         }
 
-        int accountNumber = Utilities.GetValidIntInput("Vilket konto vill du hämta ut från? ange kontonummer: ", "felaktig input");
+        int accountNumber = Utilities.GetValidIntInput(
+            "Vilket konto vill du hämta ut från? ange kontonummer: ",
+            "felaktig input"
+        );
         Account selectedAccount = null;
         foreach (Account account in customer.bankaccounts)
         {
-            if (account.GetAccountNumber() == accountNumber)
+            if (account.GetCustomerID() == accountNumber)
             {
                 selectedAccount = account;
                 break;
@@ -169,7 +176,9 @@ internal class Program
         if (selectedAccount != null)
         {
             selectedAccount.MoneyWithdraw(withdraw);
-            Console.WriteLine($"Du satte in {Utilities.FormatCurrency(withdraw)} på konto {accountNumber}.");
+            Console.WriteLine(
+                $"Du satte in {Utilities.FormatCurrency(withdraw)} på konto {accountNumber}."
+            );
         }
         else
         {
@@ -187,15 +196,18 @@ internal class Program
         );
         foreach (var account in customer.bankaccounts)
         {
-            Console.WriteLine($"Kontonummer: {account.GetAccountNumber()}");
+            Console.WriteLine($"Kontonummer: {account.GetCustomerID()}");
             Console.WriteLine($"Saldo: {Utilities.FormatCurrency(account.GetBalance())}");
             Console.WriteLine("------------------");
         }
-        int accountNumber = Utilities.GetValidIntInput("Vilket konto vill du sätta in på? ange kontonummber: ", "felaktig input");
+        int accountNumber = Utilities.GetValidIntInput(
+            "Vilket konto vill du sätta in på? ange kontonummber: ",
+            "felaktig input"
+        );
         Account selectedAccount = null;
         foreach (Account account in customer.bankaccounts)
         {
-            if (account.GetAccountNumber() == accountNumber)
+            if (account.GetCustomerID() == accountNumber)
             {
                 selectedAccount = account;
                 break;
@@ -205,7 +217,9 @@ internal class Program
         if (selectedAccount != null)
         {
             selectedAccount.MoneyDeposit(deposit);
-            Console.WriteLine($"Du satte in {Utilities.FormatCurrency(deposit)} på konto {accountNumber}.");
+            Console.WriteLine(
+                $"Du satte in {Utilities.FormatCurrency(deposit)} på konto {accountNumber}."
+            );
         }
         else
         {
@@ -213,9 +227,8 @@ internal class Program
         }
 
         Utilities.PressKeyToProceed();
-
-
     }
+
     private static int AttemptLogin(List<Customer> customers)
     {
         Console.WriteLine("Ange ditt namn:");
@@ -288,24 +301,23 @@ internal class Program
 
     static void GetTransactions(Customer customer)
     {
-
         Console.Clear();
         if (customer.bankaccounts.Count > 1)
-
         {
-
-
             Console.WriteLine("Välj ett konto för att visa transaktioner:");
             foreach (var account in customer.bankaccounts)
             {
-                Console.WriteLine($"Kontonummer: {account.GetAccountNumber()}");
+                Console.WriteLine($"Kontonummer: {account.GetCustomerID()}");
             }
 
-            int accountNumber = Utilities.GetValidIntInput("Ange kontonummer för att se transaktioner: ", "Ogiltigt kontonummer.");
+            int accountNumber = Utilities.GetValidIntInput(
+                "Ange kontonummer för att se transaktioner: ",
+                "Ogiltigt kontonummer."
+            );
             Account selectedAccount = null;
             foreach (Account account in customer.bankaccounts)
             {
-                if (account.GetAccountNumber() == accountNumber)
+                if (account.GetCustomerID() == accountNumber)
                 {
                     selectedAccount = account;
                     break;
@@ -333,7 +345,6 @@ internal class Program
         Utilities.PressKeyToProceed();
     }
 
-
     static void DisplayTransactions(Account account)
     {
         Console.Clear();
@@ -344,18 +355,23 @@ internal class Program
             if (transaction.Amount > 0)
             {
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine($"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|");
+                Console.WriteLine(
+                    $"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                );
                 Console.ResetColor();
             }
             else
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|");
+                Console.WriteLine(
+                    $"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                );
                 Console.ResetColor();
             }
         }
         Console.ReadKey();
     }
+
     static void CreateAccount(List<Customer> customers, string name, string password)
     {
         Customer customer = new(name, password);
