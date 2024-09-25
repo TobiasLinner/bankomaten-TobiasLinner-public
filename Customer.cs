@@ -20,7 +20,7 @@ public class Customer
         int accNumberID = GenAccNumber();
         bankaccounts.Add(new Account(accNumberID, 0));
 
-        Console.WriteLine($"{info}:  + {accNumberID}");
+        Console.WriteLine($"{info}{accNumberID}");
     }
 
     public int GenAccNumber()

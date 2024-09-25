@@ -16,31 +16,23 @@ internal class Program
         {
             while (!loggedIn)
             {
-                ShowLoggedOutMenuOptions();
-                if (int.TryParse(Console.ReadLine(), out int firstMenuChoice))
+                int menuchoice = ShowMenuOptions(LoggedInMenuList(loggedIn));
+                switch (menuchoice)
                 {
-                    switch (firstMenuChoice)
-                    {
-                        case 1:
-                            RegisterAccountHolder(customers);
-                            break;
-                        case 2:
-                            currentCustomerIndex = AttemptLogin(customers);
-                            Console.WriteLine(currentCustomerIndex);
-                            if (currentCustomerIndex >= 0)
-                            {
-                                loggedIn = true;
-                            }
-                            break;
-                        case 3:
-                            Environment.Exit(0);
-                            break;
-                    }
-                }
-                else
-                {
-                    Console.Clear();
-                    Console.WriteLine("Du matade inte in en siffra mellan 1-3");
+                    case 1:
+                        RegisterAccountHolder(customers);
+                        break;
+                    case 2:
+                        currentCustomerIndex = AttemptLogin(customers);
+                        Console.WriteLine(currentCustomerIndex);
+                        if (currentCustomerIndex >= 0)
+                        {
+                            loggedIn = true;
+                        }
+                        break;
+                    case 3:
+                        Environment.Exit(0);
+                        break;
                 }
             }
             while (loggedIn)
@@ -56,20 +48,7 @@ internal class Program
                     MenuMessage2(currentCustomer.Name);
                 }
 
-                List<string> LoggedInMenuList =
-                    new()
-                    {
-                        "Sätta in pengar",
-                        "Ta ut pengar",
-                        "Saldokontroll",
-                        "Visa senaste kontoutdrag",
-                        "Öppna ett till konto",
-                        "Avveckla bankkonto",
-                        "Logga ut",
-                        "Stäng ner programmet",
-                    };
-
-                int menuChoice = ShowLoggedInMenuOptions(LoggedInMenuList);
+                int menuChoice = ShowMenuOptions(LoggedInMenuList(loggedIn));
                 if (menuChoice != -1)
                 {
                     switch (menuChoice)
@@ -405,7 +384,7 @@ internal class Program
         Console.WriteLine($"-----{name} bankkonto-----");
     }
 
-    static int ShowLoggedInMenuOptions(List<string> menuOptions)
+    static int ShowMenuOptions(List<string> menuOptions)
     {
         for (int i = 0; i < menuOptions.Count(); i++)
         {
@@ -425,12 +404,42 @@ internal class Program
         return optionIndex;
     }
 
-    static void ShowLoggedOutMenuOptions()
+    static List<string> LoggedInMenuList(bool loggedIn)
     {
-        Console.WriteLine("Välj ett av följande alternativ");
-        Console.WriteLine("1. Starta upp bankkonto");
-        Console.WriteLine("2. Logga in på befintligt konto");
-        Console.WriteLine("3. Stäng ned programmet");
-        Console.Write(">");
+        List<string> LoggedInMenuList =
+            new()
+            {
+                "Sätta in pengar", // 1
+                "Ta ut pengar", //2
+                "Saldokontroll", //3
+                "Visa senaste kontoutdrag", //4
+                "Öppna ett till konto", //5
+                "Avveckla bankkonto", //6
+                "Logga ut", //7
+                "Stäng ner programmet", //8
+            };
+
+        List<string> LoggedOutMenuList =
+            new()
+            {
+                "Starta upp bankkonto",
+                "Logga in på beftintligt konto",
+                "Stäng ned programmet",
+            };
+        if (loggedIn)
+        {
+            return LoggedInMenuList;
+        }
+        else
+            return LoggedOutMenuList;
     }
+
+    /*     static void ShowLoggedOutMenuOptions()
+        {
+            Console.WriteLine("Välj ett av följande alternativ");
+            Console.WriteLine("1. Starta upp bankkonto");
+            Console.WriteLine("2. Logga in på befintligt konto");
+            Console.WriteLine("3. Stäng ned programmet");
+            Console.Write(">");
+        } */
 }
