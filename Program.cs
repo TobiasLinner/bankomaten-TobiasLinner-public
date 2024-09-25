@@ -26,7 +26,7 @@ internal class Program
                             break;
                         case 2:
                             currentCustomerIndex = AttemptLogin(customers);
-                            System.Console.WriteLine(currentCustomerIndex);
+                            Console.WriteLine(currentCustomerIndex);
                             if (currentCustomerIndex >= 0)
                             {
                                 loggedIn = true;
@@ -56,8 +56,21 @@ internal class Program
                     MenuMessage2(currentCustomer.Name);
                 }
 
-                ShowLoggedInMenuOptions();
-                if (int.TryParse(Console.ReadLine(), out int menuChoice))
+                List<string> LoggedInMenuList =
+                    new()
+                    {
+                        "Sätta in pengar",
+                        "Ta ut pengar",
+                        "Saldokontroll",
+                        "Visa senaste kontoutdrag",
+                        "Öppna ett till konto",
+                        "Avveckla bankkonto",
+                        "Logga ut",
+                        "Stäng ner programmet",
+                    };
+
+                int menuChoice = ShowLoggedInMenuOptions(LoggedInMenuList);
+                if (menuChoice != -1)
                 {
                     switch (menuChoice)
                     {
@@ -82,17 +95,20 @@ internal class Program
                             break;
                         }
                         case 5:
+                            CreateAccountPage(currentCustomer);
+                            break;
+                        case 6:
                         {
                             loggedIn = LogoutPage();
                             break;
                         }
-                        case 6:
+                        case 7:
                         {
                             RemoveAccountPage(customers, currentCustomer);
                             loggedIn = false;
                             break;
                         }
-                        case 7:
+                        case 8:
                             Environment.Exit(0);
                             break;
                         default:
@@ -102,14 +118,14 @@ internal class Program
                         }
                     }
                 }
-                else
-                {
-                    Console.WriteLine(
-                        "Ajja bajja, det där var inte en siffra mellan 1-6. Prova igen!\n\n\n"
-                    );
-                }
             }
         }
+    }
+
+    private static void CreateAccountPage(Customer currentCustomer)
+    {
+        currentCustomer.CreateAccount("Vi har nu skapat ett konto med kontonummer: ");
+        Utilities.PressKeyToProceed();
     }
 
     private static void RemoveAccountPage(List<Customer> customers, Customer customer)
@@ -139,7 +155,7 @@ internal class Program
         foreach (var account in customer.bankaccounts)
         {
             Console.WriteLine(
-                $"Konto {account.GetCustomerID()} har ett saldo på {Utilities.FormatCurrency(account.GetBalance())} kr."
+                $"Konto {account._CustomerID} har ett saldo på {Utilities.FormatCurrency(account._Balance)} kr."
             );
         }
     }
@@ -154,8 +170,8 @@ internal class Program
         foreach (var account in customer.bankaccounts)
         {
             Console.WriteLine("------------------");
-            Console.WriteLine($"Kontonummer: {account.GetCustomerID()}");
-            Console.WriteLine($"Saldo: {Utilities.FormatCurrency(account.GetBalance())}");
+            Console.WriteLine($"Kontonummer: {account._CustomerID}");
+            Console.WriteLine($"Saldo: {Utilities.FormatCurrency(account._Balance)}");
             Console.WriteLine("------------------");
         }
 
@@ -163,10 +179,10 @@ internal class Program
             "Vilket konto vill du hämta ut från? ange kontonummer: ",
             "felaktig input"
         );
-        Account selectedAccount = null;
+        Account? selectedAccount = null;
         foreach (Account account in customer.bankaccounts)
         {
-            if (account.GetCustomerID() == accountNumber)
+            if (account._CustomerID == accountNumber)
             {
                 selectedAccount = account;
                 break;
@@ -196,18 +212,18 @@ internal class Program
         );
         foreach (var account in customer.bankaccounts)
         {
-            Console.WriteLine($"Kontonummer: {account.GetCustomerID()}");
-            Console.WriteLine($"Saldo: {Utilities.FormatCurrency(account.GetBalance())}");
+            Console.WriteLine($"Kontonummer: {account._CustomerID}");
+            Console.WriteLine($"Saldo: {Utilities.FormatCurrency(account._Balance)}");
             Console.WriteLine("------------------");
         }
         int accountNumber = Utilities.GetValidIntInput(
             "Vilket konto vill du sätta in på? ange kontonummber: ",
             "felaktig input"
         );
-        Account selectedAccount = null;
+        Account? selectedAccount = null;
         foreach (Account account in customer.bankaccounts)
         {
-            if (account.GetCustomerID() == accountNumber)
+            if (account._CustomerID == accountNumber)
             {
                 selectedAccount = account;
                 break;
@@ -296,7 +312,7 @@ internal class Program
         Console.WriteLine(
             $"Välkommen till denna bank {fullName}\nSkriv ner ditt lösenord ({password})."
         );
-        CreateAccount(customers, fullName, password);
+        GenerateCustomer(customers, fullName, password);
     }
 
     static void GetTransactions(Customer customer)
@@ -307,17 +323,17 @@ internal class Program
             Console.WriteLine("Välj ett konto för att visa transaktioner:");
             foreach (var account in customer.bankaccounts)
             {
-                Console.WriteLine($"Kontonummer: {account.GetCustomerID()}");
+                Console.WriteLine($"Kontonummer: {account._CustomerID}");
             }
 
             int accountNumber = Utilities.GetValidIntInput(
                 "Ange kontonummer för att se transaktioner: ",
                 "Ogiltigt kontonummer."
             );
-            Account selectedAccount = null;
+            Account? selectedAccount = null;
             foreach (Account account in customer.bankaccounts)
             {
-                if (account.GetCustomerID() == accountNumber)
+                if (account._CustomerID == accountNumber)
                 {
                     selectedAccount = account;
                     break;
@@ -372,7 +388,7 @@ internal class Program
         Console.ReadKey();
     }
 
-    static void CreateAccount(List<Customer> customers, string name, string password)
+    static void GenerateCustomer(List<Customer> customers, string name, string password)
     {
         Customer customer = new(name, password);
         customers.Add(customer);
@@ -389,16 +405,24 @@ internal class Program
         Console.WriteLine($"-----{name} bankkonto-----");
     }
 
-    static void ShowLoggedInMenuOptions()
+    static int ShowLoggedInMenuOptions(List<string> menuOptions)
     {
-        Console.WriteLine("1. Sätta in pengar");
-        Console.WriteLine("2. Ta ut pengar");
-        Console.WriteLine("3. Saldokontroll");
-        Console.WriteLine("4. Visa senaste kontoutdrag");
-        Console.WriteLine("5. Logga ut");
-        Console.WriteLine("6. Avveckla mitt bankkonto");
-        Console.WriteLine("7. Stäng ned programmet");
+        for (int i = 0; i < menuOptions.Count(); i++)
+        {
+            Console.WriteLine($"{i + 1}. {menuOptions[i]}");
+        }
+        if (int.TryParse(Console.ReadLine(), out int optionIndex))
+        {
+            if (optionIndex > menuOptions.Count | optionIndex < 1)
+            {
+                Console.WriteLine(
+                    $"Det där var inte ett giltigt menyval. Ange val mellan 1 och {menuOptions.Count}"
+                );
+                return -1;
+            }
+        }
         Console.Write(">");
+        return optionIndex;
     }
 
     static void ShowLoggedOutMenuOptions()

@@ -1,18 +1,13 @@
 public class Account
 {
-    private int _CustomerID { get; set; }
-    private decimal _balance;
+    public int _CustomerID { get; private set; }
+    public decimal _Balance { get; private set; }
     public List<Transaction> Transactions = new();
 
-    public Account(int accnumber, decimal balance)
+    public Account(int customerID, decimal balance)
     {
-        _CustomerID = accnumber;
-        _balance = balance;
-    }
-
-    public int GetCustomerID()
-    {
-        return _CustomerID;
+        _CustomerID = customerID;
+        _Balance = balance;
     }
 
     public void RemoveAccount(List<Account> accounts)
@@ -24,27 +19,22 @@ public class Account
     {
         if (amount > 0)
         {
-            _balance += amount;
+            _Balance += amount;
             Transactions.Add(new Transaction(amount));
         }
     }
 
     public void MoneyWithdraw(decimal amount)
     {
-        if (amount <= _balance)
+        if (amount <= _Balance)
         {
-            _balance -= amount;
+            _Balance -= amount;
             Transactions.Add(new Transaction(-amount));
         }
     }
-
-    public decimal GetBalance()
-    {
-        return _balance;
-    }
 }
 
-public class Transaction
+/* public class Transaction
 {
     public decimal Amount { get; set; }
     public DateTime TransactionTime { get; set; }
@@ -54,4 +44,4 @@ public class Transaction
         Amount = amount;
         TransactionTime = DateTime.Now;
     }
-}
+} */
