@@ -1,7 +1,7 @@
 public class Customer
 {
-    public string Name { get; set; }
-    public string Password { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
     public List<Account> bankaccounts = new();
 
     public Customer(string name, string password)
@@ -11,11 +11,11 @@ public class Customer
         int accountsToCreate = 2;
         for (int i = 0; i < accountsToCreate; i++)
         {
-            bankaccounts.Add(new Account(GenAccNumber(), 0));
+            bankaccounts.Add(new Account(bankaccounts.Count + 1001, 0));
         }
     }
 
-    public void CreateAccount(string info)
+    public void CreateBankAccount(string info)
     {
         int accNumberID = GenAccNumber();
         bankaccounts.Add(new Account(accNumberID, 0));

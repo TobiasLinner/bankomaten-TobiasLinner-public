@@ -1,13 +1,14 @@
 public class Account
 {
     public int _CustomerID { get; private set; }
-    public decimal _Balance { get; private set; }
+    public decimal _balance { get; private set; }
+
     public List<Transaction> Transactions = new();
 
     public Account(int customerID, decimal balance)
     {
         _CustomerID = customerID;
-        _Balance = balance;
+        _balance = balance;
     }
 
     public void RemoveAccount(List<Account> accounts)
@@ -19,29 +20,25 @@ public class Account
     {
         if (amount > 0)
         {
-            _Balance += amount;
+            _balance += amount;
             Transactions.Add(new Transaction(amount));
+        }
+        else
+        {
+            throw new ArgumentException("Felaktig summa");
         }
     }
 
     public void MoneyWithdraw(decimal amount)
     {
-        if (amount <= _Balance)
+        if (amount <= _balance)
         {
-            _Balance -= amount;
+            _balance -= amount;
             Transactions.Add(new Transaction(-amount));
+        }
+        else
+        {
+            throw new ArgumentException("För litet saldo");
         }
     }
 }
-
-/* public class Transaction
-{
-    public decimal Amount { get; set; }
-    public DateTime TransactionTime { get; set; }
-
-    public Transaction(decimal amount)
-    {
-        Amount = amount;
-        TransactionTime = DateTime.Now;
-    }
-} */
