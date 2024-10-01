@@ -13,7 +13,7 @@ internal class Program
         bool loggedIn = false;
         while (true)
         {
-            while (!loggedIn)
+            if (!loggedIn)
             {
                 int menuchoice = writelineManager.ShowMenuOptions(
                     writelineManager.LoggedInMenuList(loggedIn)
@@ -40,7 +40,7 @@ internal class Program
                         break;
                 }
             }
-            while (loggedIn)
+            else
             {
                 if (!hasWelcomed)
                 {

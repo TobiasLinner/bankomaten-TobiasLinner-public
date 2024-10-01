@@ -1,6 +1,6 @@
 class WritelineManager
 {
-    private List<Customer> _customers;
+    private List<Customer>? _customers;
     private BankOperations _bankOperations; // BankOperations för att hämta den aktuella kunden
 
     public WritelineManager(BankOperations bankOperations)
