@@ -190,13 +190,13 @@ class BankOperations
         Console.Clear();
         Console.WriteLine("      TRANSAKTIONER\t\t  KLOCKSLAG");
 
-        foreach (Transaction transaction in account.Transactions)
+        foreach (var item in account.Transactions)
         {
-            if (transaction.Amount > 0)
+            if (item.Amount > 0)
             {
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine(
-                    $"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                    $"|\t{Utilities.FormatCurrency(item.Amount)} \t|\t({item.TransactionTime})\t|"
                 );
                 Console.ResetColor();
             }
@@ -204,7 +204,7 @@ class BankOperations
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine(
-                    $"|\t{Utilities.FormatCurrency(transaction.Amount)} \t|\t({transaction.TransactionTime})\t|"
+                    $"|\t{Utilities.FormatCurrency(item.Amount)} \t|\t({item.TransactionTime})\t|"
                 );
                 Console.ResetColor();
             }
